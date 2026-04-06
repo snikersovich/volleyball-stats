@@ -1,0 +1,39 @@
+# Виртуальное окружение
+venv/
+env/
+ENV/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+
+# Файлы с секретами
+.env
+
+# База данных (локальная)
+*.db
+*.sqlite
+*.sqlite3
+
+# Логи
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Фронтенд (если появится)
+node_modules/
+dist/
+.cache/
+
+# Docker
+*.pid
