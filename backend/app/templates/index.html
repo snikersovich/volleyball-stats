@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Главная{% endblock %}
+
+{% block content %}
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h1 style="color: white; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); font-size: 42px;">🏐 Система анализа волейбольной статистики</h1>
+        <p style="font-size: 20px; color: rgba(255,255,255,0.95); margin-top: 10px;">Профессиональный инструмент для анализа игровой статистики</p>
+        <p style="font-size: 16px; color: rgba(255,255,255,0.8); margin-top: 5px;">Разработано для волейбольной команды БГПУ</p>
+    </div>
+
+    <div class="grid-3">
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 48px;">🎮</div>
+            <h3>Управление матчем</h3>
+            <p>Ввод статистики в реальном времени, анализ эффективности игроков</p>
+            <a href="/matches/select" class="btn" style="margin-top: 15px;" id="matchControlMainBtn">Начать матч →</a>
+            <p id="loginRequiredMsg" style="font-size: 12px; color: #e94560; margin-top: 10px; display: none;">🔐 Доступно только после входа</p>
+        </div>
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 48px;">👥</div>
+            <h3>Управление игроками</h3>
+            <p>Добавление, редактирование и удаление игроков команды</p>
+            <a href="/players" class="btn" style="margin-top: 15px;" id="playersMainBtn">Редактировать →</a>
+            <p id="playersLoginMsg" style="font-size: 12px; color: #e94560; margin-top: 10px; display: none;">🔐 Доступно только после входа</p>
+        </div>
+        <div class="card" style="text-align: center;">
+            <div style="font-size: 48px;">📊</div>
+            <h3>Статистика</h3>
+            <p>Просмотр статистики игроков за все матчи и по отдельным играм</p>
+            <a href="/stats" class="btn" style="margin-top: 15px;">Смотреть →</a>
+        </div>
+    </div>
+
+    <!-- Крупный блок "О системе" -->
+    <div style="margin-top: 50px; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-radius: 24px; padding: 40px; color: white;">
+        <h2 style="text-align: center; color: white; font-size: 32px; margin-bottom: 30px;">📋 Что умеет система?</h2>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 25px;">
+            <div style="display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 16px;">
+                <div style="font-size: 32px;">✅</div>
+                <div><strong>Ввод статистики</strong><br>в реальном времени</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 16px;">
+                <div style="font-size: 32px;">📈</div>
+                <div><strong>Расчет KPI</strong><br>ключевых показателей эффективности</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 16px;">
+                <div style="font-size: 32px;">🔥</div>
+                <div><strong>Тепловые карты</strong><br>атак по зонам площадки</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 16px;">
+                <div style="font-size: 32px;">📑</div>
+                <div><strong>Формирование отчетов</strong><br>в формате PDF</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 16px;">
+                <div style="font-size: 32px;">👥</div>
+                <div><strong>Управление составом</strong><br>команды (CRUD)</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 16px;">
+                <div style="font-size: 32px;">🏆</div>
+                <div><strong>Автоматический подсчет</strong><br>очков, сетов и ротация</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 16px;">
+                <div style="font-size: 32px;">📊</div>
+                <div><strong>Графики и диаграммы</strong><br>эффективности игроков</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 15px; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 16px;">
+                <div style="font-size: 32px;">💾</div>
+                <div><strong>Сохранение истории</strong><br>матчей и статистики</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function updateMainButtons() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const currentUser = isLoggedIn ? JSON.parse(localStorage.getItem('currentUser') || 'null') : null;
+            const isCoach = isLoggedIn && currentUser && (currentUser.role === 'coach' || currentUser.role === 'admin');
+
+            const matchBtn = document.getElementById('matchControlMainBtn');
+            const playersBtn = document.getElementById('playersMainBtn');
+            const matchMsg = document.getElementById('loginRequiredMsg');
+            const playersMsg = document.getElementById('playersLoginMsg');
+
+            if (!isCoach) {
+                if (matchBtn) {
+                    matchBtn.style.pointerEvents = 'none';
+                    matchBtn.style.opacity = '0.5';
+                    matchBtn.style.cursor = 'not-allowed';
+                    if (matchMsg) matchMsg.style.display = 'block';
+                }
+                if (playersBtn) {
+                    playersBtn.style.pointerEvents = 'none';
+                    playersBtn.style.opacity = '0.5';
+                    playersBtn.style.cursor = 'not-allowed';
+                    if (playersMsg) playersMsg.style.display = 'block';
+                }
+            } else {
+                if (matchBtn) {
+                    matchBtn.style.pointerEvents = 'auto';
+                    matchBtn.style.opacity = '1';
+                    matchBtn.style.cursor = 'pointer';
+                    if (matchMsg) matchMsg.style.display = 'none';
+                }
+                if (playersBtn) {
+                    playersBtn.style.pointerEvents = 'auto';
+                    playersBtn.style.opacity = '1';
+                    playersBtn.style.cursor = 'pointer';
+                    if (playersMsg) playersMsg.style.display = 'none';
+                }
+            }
+        }
+
+        updateMainButtons();
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'isLoggedIn' || e.key === 'currentUser') {
+                updateMainButtons();
+            }
+        });
+    </script>
+{% endblock %}

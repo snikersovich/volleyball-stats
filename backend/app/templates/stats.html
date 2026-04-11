@@ -1,0 +1,300 @@
+{% extends "base.html" %}
+
+{% block title %}Статистика игроков{% endblock %}
+
+{% block content %}
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h1>📊 Статистика игроков</h1>
+        <button id="exportPDFBtn" class="btn">📄 Экспорт в PDF</button>
+    </div>
+    <p style="color: white; font-size: 18px; text-shadow: 1px 1px 2px rgba(0,0,0,0.2);">Анализ статистических показателей игроков команды</p>
+
+    <!-- Фильтры -->
+    <div class="card" style="margin-bottom: 20px;">
+        <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: flex-end;">
+            <div style="flex: 1; min-width: 200px;">
+                <label>📅 Выбор матча</label>
+                <select id="matchFilter" class="form-control">
+                    <option value="all">🏆 Все матчи</option>
+                </select>
+            </div>
+            <div style="flex: 1; min-width: 150px;">
+                <label>📍 Позиция</label>
+                <select id="positionFilter" class="form-control">
+                    <option value="all">Все позиции</option>
+                    <option value="diagonal">Диагональный</option>
+                    <option value="outside">Доигровщик</option>
+                    <option value="middle">Центральный блокирующий</option>
+                    <option value="setter">Связующий</option>
+                    <option value="libero">Либеро</option>
+                </select>
+            </div>
+            <div style="flex: 1; min-width: 150px;">
+                <label>📊 Сортировать по</label>
+                <select id="sortBy" class="form-control">
+                    <option value="number">Номеру</option>
+                    <option value="name">Имени</option>
+                    <option value="attack_eff">Эффективности атаки</option>
+                    <option value="serve_eff">Эффективности подачи</option>
+                    <option value="reception_avg">Среднему качеству приёма</option>
+                    <option value="dig_avg">Среднему качеству защиты</option>
+                </select>
+            </div>
+            <div>
+                <button id="applyFiltersBtn" class="btn">Применить</button>
+                <button id="resetFiltersBtn" class="btn-outline">Сбросить</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="matchInfo" class="card" style="margin-bottom: 20px; display: none;"></div>
+
+    <!-- Графики -->
+    <div class="grid-2" style="margin-bottom: 20px;">
+        <div class="card">
+            <h3>📊 Эффективность атаки</h3>
+            <canvas id="attackChart" style="max-height: 300px;"></canvas>
+        </div>
+        <div class="card">
+            <h3>🎯 Эффективность подачи</h3>
+            <canvas id="serveChart" style="max-height: 300px;"></canvas>
+        </div>
+    </div>
+
+    <!-- Таблица статистики -->
+    <div id="statsTableContainer" class="table-wrapper">
+        <table id="statsTable">
+            <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Игрок</th>
+                    <th>Позиция</th>
+                    <th>Атака</th>
+                    <th>Эфф. атаки</th>
+                    <th>Блок</th>
+                    <th>Подача</th>
+                    <th>Эфф. подачи</th>
+                    <th>Приём</th>
+                    <th>Ср. приём</th>
+                    <th>Защита</th>
+                    <th>Ср. защита</th>
+                    <th>Передачи</th>
+                </tr>
+            </thead>
+            <tbody id="statsTableBody">
+                <tr><td colspan="13" style="text-align: center;">Загрузка......</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <style>
+        .progress-bar-container { width: 80px; height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; display: inline-block; }
+        .progress-bar { height: 100%; background: #e94560; border-radius: 3px; }
+        .match-badge { background: #e94560; color: white; padding: 4px 12px; border-radius: 20px; display: inline-block; margin-right: 10px; }
+    </style>
+
+    <script>
+        let players = [], matchHistory = [], currentStats = {};
+        let attackChart = null, serveChart = null;
+
+        function loadData() {
+            const savedPlayers = localStorage.getItem('volleyball_players');
+            if (savedPlayers) players = JSON.parse(savedPlayers);
+            else players = [
+                { id: 1, number: 4, name: "Иванов Иван", position: "diagonal" },
+                { id: 2, number: 7, name: "Петров Пётр", position: "outside" },
+                { id: 3, number: 1, name: "Сидоров Алексей", position: "setter" },
+                { id: 4, number: 14, name: "Соколов Дмитрий", position: "opposite" },
+                { id: 5, number: 9, name: "Козлов Андрей", position: "middle" },
+                { id: 6, number: 5, name: "Михайлов Сергей", position: "libero" }
+            ];
+
+            matchHistory = JSON.parse(localStorage.getItem('match_history') || '[]');
+            updateMatchFilter();
+        }
+
+        function updateMatchFilter() {
+            const select = document.getElementById('matchFilter');
+            select.innerHTML = '<option value="all">🏆 Все матчи</option>';
+            matchHistory.forEach((m, i) => {
+                select.innerHTML += `<option value="${i}">📅 ${m.date} | ${m.team_a} ${m.sets_won_a}:${m.sets_won_b} ${m.team_b}</option>`;
+            });
+        }
+
+        function getStats(matchIndex) {
+            if (matchIndex === 'all') return JSON.parse(localStorage.getItem('volleyball_stats') || '{}');
+            const match = matchHistory[matchIndex];
+            return match?.player_stats || {};
+        }
+
+        function getPositionName(p) {
+            const names = { diagonal:'Диагональный', outside:'Доигровщик', middle:'Центральный блокирующий', setter:'Связующий', libero:'Либеро', opposite:'Диагональный' };
+            return names[p] || p;
+        }
+
+        function calcEff(points, errors, total) { return total === 0 ? 0 : ((points - errors) / total * 100).toFixed(1); }
+        function calcAvg(total, count) { return count === 0 ? 0 : (total / count).toFixed(1); }
+
+        function updateCharts(data) {
+            if (!data || data.length === 0) {
+                const attackCanvas = document.getElementById('attackChart');
+                const serveCanvas = document.getElementById('serveChart');
+                if (attackCanvas) attackCanvas.style.display = 'none';
+                if (serveCanvas) serveCanvas.style.display = 'none';
+                return;
+            }
+
+            const labels = data.map(p => `${p.number}. ${p.name.split(' ')[0]}`);
+            const attackEff = data.map(p => parseFloat(p.attackEff));
+            const serveEff = data.map(p => parseFloat(p.serveEff));
+
+            const attackCanvas = document.getElementById('attackChart');
+            const serveCanvas = document.getElementById('serveChart');
+            if (attackCanvas) attackCanvas.style.display = 'block';
+            if (serveCanvas) serveCanvas.style.display = 'block';
+
+            if (attackChart) attackChart.destroy();
+            if (serveChart) serveChart.destroy();
+
+            const ctx1 = document.getElementById('attackChart').getContext('2d');
+            attackChart = new Chart(ctx1, {
+                type: 'bar',
+                data: { labels: labels, datasets: [{ label: 'Эффективность атаки (%)', data: attackEff, backgroundColor: '#e94560', borderRadius: 8 }] },
+                options: { responsive: true, maintainAspectRatio: true, scales: { y: { min: 0, max: 100, title: { display: true, text: '%' } } } }
+            });
+
+            const ctx2 = document.getElementById('serveChart').getContext('2d');
+            serveChart = new Chart(ctx2, {
+                type: 'bar',
+                data: { labels: labels, datasets: [{ label: 'Эффективность подачи (%)', data: serveEff, backgroundColor: '#1a1a2e', borderRadius: 8 }] },
+                options: { responsive: true, maintainAspectRatio: true, scales: { y: { min: 0, max: 100, title: { display: true, text: '%' } } } }
+            });
+        }
+
+        function render() {
+            const matchIdx = document.getElementById('matchFilter').value;
+            const posFilter = document.getElementById('positionFilter').value;
+            const sortBy = document.getElementById('sortBy').value;
+
+            currentStats = getStats(matchIdx);
+
+            const infoDiv = document.getElementById('matchInfo');
+            if (matchIdx !== 'all' && matchHistory[matchIdx]) {
+                const m = matchHistory[matchIdx];
+                infoDiv.style.display = 'block';
+                infoDiv.innerHTML = `<div><span class="match-badge">📅 ${m.date}</span><span class="match-badge">🏆 ${m.team_a} ${m.sets_won_a}:${m.sets_won_b} ${m.team_b}</span></div>`;
+            } else { infoDiv.style.display = 'none'; }
+
+            let filtered = players.filter(p => posFilter === 'all' || p.position === posFilter);
+            let chartData = [];
+
+            filtered.forEach(p => {
+                const s = currentStats[p.id] || {
+                    attacks:0, attack_points:0, attack_errors:0,
+                    blocks:0, block_points:0,
+                    serves:0, serve_points:0, serve_errors:0,
+                    receptions:0, reception_good:0, reception_errors:0, reception_quality_total:0,
+                    digs:0, dig_good:0, dig_errors:0, dig_quality_total:0,
+                    sets:0, set_perfect:0, set_normal:0, set_bad:0
+                };
+                p.attackEff = calcEff(s.attack_points, s.attack_errors, s.attacks);
+                p.serveEff = calcEff(s.serve_points, s.serve_errors, s.serves);
+                p.receptionAvg = calcAvg(s.reception_quality_total, s.receptions);
+                p.digAvg = calcAvg(s.dig_quality_total, s.digs);
+                p.attackTotal = `${s.attack_points}/${s.attacks}`;
+                p.blockTotal = `${s.block_points}/${s.blocks}`;
+                p.serveTotal = `${s.serve_points}/${s.serves}`;
+                p.receptionTotal = `${s.reception_good}/${s.receptions}`;
+                p.digTotal = `${s.dig_good}/${s.digs}`;
+                p.setTotal = `${s.set_perfect}/${s.set_normal}/${s.set_bad}`;
+                chartData.push(p);
+            });
+
+            filtered.sort((a,b) => {
+                if (sortBy === 'number') return a.number - b.number;
+                if (sortBy === 'name') return a.name.localeCompare(b.name);
+                if (sortBy === 'attack_eff') return parseFloat(b.attackEff) - parseFloat(a.attackEff);
+                if (sortBy === 'serve_eff') return parseFloat(b.serveEff) - parseFloat(a.serveEff);
+                if (sortBy === 'reception_avg') return parseFloat(b.receptionAvg) - parseFloat(a.receptionAvg);
+                if (sortBy === 'dig_avg') return parseFloat(b.digAvg) - parseFloat(a.digAvg);
+                return 0;
+            });
+
+            const tbody = document.getElementById('statsTableBody');
+
+            if (filtered.length === 0) {
+                updateCharts([]);
+                tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;">Нет данных для отображения</td></td>';
+                return;
+            }
+
+            updateCharts(chartData);
+
+            tbody.innerHTML = '';
+            filtered.forEach(p => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td><strong>${p.number}</strong></td>
+                        <td>${p.name}</td>
+                        <td>${getPositionName(p.position)}</td>
+                        <td>${p.attackTotal}</td>
+                        <td><div style="display:flex;align-items:center;gap:5px;"><span style="min-width:40px;">${p.attackEff}%</span><div class="progress-bar-container"><div class="progress-bar" style="width:${Math.min(100,Math.max(0,p.attackEff))}%;"></div></div></div></td>
+                        <td>${p.blockTotal}</td>
+                        <td>${p.serveTotal}</td>
+                        <td><div style="display:flex;align-items:center;gap:5px;"><span style="min-width:40px;">${p.serveEff}%</span><div class="progress-bar-container"><div class="progress-bar" style="width:${Math.min(100,Math.max(0,p.serveEff))}%;"></div></div></div></td>
+                        <td>${p.receptionTotal}</td>
+                        <td>${p.receptionAvg}</td>
+                        <td>${p.digTotal}</td>
+                        <td>${p.digAvg}</td>
+                        <td>${p.setTotal}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        function exportToPDF() {
+            const element = document.getElementById('statsTableContainer');
+            const matchInfo = document.getElementById('matchInfo');
+            const charts = document.querySelector('.grid-2');
+
+            const opt = {
+                margin: [10, 10, 10, 10],
+                filename: `volleyball_stats_${new Date().toLocaleDateString()}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, letterRendering: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+            };
+
+            const printContent = document.createElement('div');
+            printContent.innerHTML = `
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <h1 style="color: #1e293b;">Волейбольная статистика</h1>
+                    <p style="color: #333;">${matchInfo.style.display !== 'none' ? matchInfo.innerText : 'Все матчи'}</p>
+                    <p style="color: #333;">Дата: ${new Date().toLocaleString()}</p>
+                    <p style="color: #333;"><small>Качество приёма и защиты: 3-идеально, 2-средне, 1-плохо, 0-ошибка</small></p>
+                </div>
+                <div>${charts ? charts.outerHTML : ''}</div>
+                <div>${element.outerHTML}</div>
+            `;
+            
+            html2pdf().set(opt).from(printContent).save();
+        }
+        
+        function reset() {
+            document.getElementById('matchFilter').value = 'all';
+            document.getElementById('positionFilter').value = 'all';
+            document.getElementById('sortBy').value = 'number';
+            render();
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            render();
+            document.getElementById('applyFiltersBtn').addEventListener('click', render);
+            document.getElementById('resetFiltersBtn').addEventListener('click', reset);
+            document.getElementById('matchFilter').addEventListener('change', render);
+            document.getElementById('exportPDFBtn').addEventListener('click', exportToPDF);
+        });
+    </script>
+{% endblock %}

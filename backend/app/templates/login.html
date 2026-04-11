@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Вход в систему{% endblock %}
+
+{% block content %}
+    <div style="max-width: 450px; margin: 50px auto;">
+        <div class="card" style="padding: 35px;">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <div style="font-size: 60px;">🏐</div>
+                <h1 style="margin-top: 10px; color: #1e293b;">Добро пожаловать!</h1>
+                <p style="color: #475569;">Войдите в систему анализа волейбольной статистики</p>
+            </div>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>📧 Email</label>
+                    <input type="email" id="email" placeholder="example@mail.ru">
+                </div>
+                
+                <div class="form-group">
+                    <label>🔒 Пароль</label>
+                    <input type="password" id="password" placeholder="••••••••">
+                </div>
+                
+                <button type="submit" class="btn" style="width: 100%;">🚪 Войти в систему</button>
+            </form>
+            
+            <div id="errorMsg" style="display: none; background: #fee2e2; color: #dc2626; padding: 12px; border-radius: 12px; margin-top: 20px; text-align: center; font-size: 14px;"></div>
+            
+            <hr style="margin: 25px 0; border: none; border-top: 1px solid #e2e8f0;">
+            
+            <div style="background: #f8fafc; border-radius: 12px; padding: 15px;">
+                <p style="font-size: 13px; color: #475569; margin-bottom: 8px;">📋 Тестовые данные для входа:</p>
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: #64748b;">
+                    <div>👨‍🏫 <strong>Тренер:</strong> coach@volleyball.ru</div>
+                    <div>👨‍💻 <strong>Админ:</strong> admin@volleyball.ru</div>
+                </div>
+                <div style="font-size: 11px; color: #94a3b8; margin-top: 8px;">Пароль для всех: <strong>123456</strong></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Очищаем старые данные при заходе на страницу входа
+        localStorage.removeItem('currentUser');
+        localStorage.removeItem('isLoggedIn');
+        
+        const users = [
+            { email: "coach@volleyball.ru", password: "123456", role: "coach", name: "Тренер" },
+            { email: "admin@volleyball.ru", password: "123456", role: "admin", name: "Администратор" }
+        ];
+        
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('errorMsg');
+            
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                localStorage.setItem('currentUser', JSON.stringify({
+                    email: user.email,
+                    role: user.role,
+                    name: user.name
+                }));
+                localStorage.setItem('isLoggedIn', 'true');
+                errorDiv.style.display = 'none';
+                window.location.href = '/';
+            } else {
+                errorDiv.style.display = 'block';
+                errorDiv.innerHTML = '❌ Неверный email или пароль. Попробуйте ещё раз.';
+            }
+        });
+    </script>
+{% endblock %}

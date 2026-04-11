@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+
+{% block title %}Матчи{% endblock %}
+
+{% block content %}
+    <h1>📋 Матчи</h1>
+    
+    <div style="margin-bottom: 30px;">
+        <h2>📅 Ближайшие матчи (расписание)</h2>
+        <div id="upcomingMatches"></div>
+    </div>
+    
+    <div id="historySection" style="display: none;">
+        <h2>🏆 Прошедшие матчи (история)</h2>
+        <div id="historyMatches"></div>
+    </div>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        const isCoach = currentUser && (currentUser.role === 'coach' || currentUser.role === 'admin');
+        
+        if (isCoach) {
+            document.getElementById('historySection').style.display = 'block';
+        }
+        
+        // Ближайшие матчи (расписание) - видят все
+        const upcomingMatches = [
+            { team_a: "БГПУ", team_b: "ДальГАУ", date: "15.04.2026", venue: "Спорткомплекс БГПУ", time: "18:00" },
+            { team_a: "БГПУ", team_b: "АмГУ", date: "22.04.2026", venue: "Спорткомплекс БГПУ", time: "17:00" },
+            { team_a: "ДальГАУ", team_b: "БГПУ", date: "29.04.2026", venue: "Спорткомплекс ДальГАУ", time: "19:00" }
+        ];
+        
+        const upcomingContainer = document.getElementById('upcomingMatches');
+        if (upcomingContainer) {
+            upcomingContainer.innerHTML = '';
+            upcomingMatches.forEach(match => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.marginBottom = '15px';
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                        <div>
+                            <strong>🏆 ${match.team_a} vs ${match.team_b}</strong><br>
+                            <small>📅 ${match.date} | ⏰ ${match.time} | 📍 ${match.venue}</small>
+                        </div>
+                        <div>
+                            <span class="badge">⏳ Ожидается</span>
+                        </div>
+                    </div>
+                `;
+                upcomingContainer.appendChild(card);
+            });
+        }
+        
+        function loadHistory() {
+            const history = JSON.parse(localStorage.getItem('match_history') || '[]');
+            const container = document.getElementById('historyMatches');
+            
+            if (history.length === 0) {
+                container.innerHTML = '<div class="card" style="text-align: center;">Пока нет завершённых матчей</div>';
+                return;
+            }
+            
+            container.innerHTML = '';
+            history.reverse().forEach(match => {
+                const matchCard = document.createElement('div');
+                matchCard.className = 'card';
+                matchCard.style.marginBottom = '15px';
+                matchCard.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;">
+                        <div>
+                            <strong>🏆 ${match.team_a} ${match.sets_won_a}:${match.sets_won_b} ${match.team_b}</strong><br>
+                            <small>📅 ${match.date}</small>
+                        </div>
+                        <div>
+                            <span class="badge" style="background: #475569;">✅ Завершён</span>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(matchCard);
+            });
+        }
+        
+        if (isCoach) {
+            loadHistory();
+        }
+    </script>
+{% endblock %}

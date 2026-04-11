@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>{% block title %}Волейбольная статистика{% endblock %}</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #1e293b;
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        .header {
+            background: #1a1a2e;
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: white;
+            cursor: pointer;
+        }
+
+        .logo span {
+            background: #e94560;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .nav-links {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        #userInfo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255,255,255,0.1);
+            padding: 5px 12px;
+            border-radius: 30px;
+        }
+
+        #userName {
+            color: #e94560;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        #logoutBtn {
+            background: none;
+            border: none;
+            color: #cbd5e1;
+            cursor: pointer;
+            font-size: 16px;
+            padding: 5px;
+            border-radius: 8px;
+        }
+
+        #logoutBtn:hover {
+            color: #e94560;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px 20px;
+        }
+
+        .btn {
+            background: #e94560;
+            color: white;
+            padding: 10px 22px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: #c0354f;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid #e94560;
+            color: #e94560;
+        }
+
+        .btn-outline:hover {
+            background: #e94560;
+            color: white;
+        }
+
+        h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: white;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+
+        h3 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #1e293b;
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transition: all 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+
+        .table-wrapper {
+            background: white;
+            border-radius: 16px;
+            overflow-x: auto;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #1a1a2e;
+            color: white;
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e2e8f0;
+            color: #1e293b;
+            font-size: 14px;
+        }
+
+        tr:hover td {
+            background: #f8fafc;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 14px;
+            background: white;
+            transition: all 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #e94560;
+            box-shadow: 0 0 0 3px rgba(233,69,96,0.1);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 28px;
+            width: 90%;
+            max-width: 450px;
+            animation: modalFadeIn 0.2s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .badge {
+            background: #e94560;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-block;
+        }
+
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .mt-20 { margin-top: 20px; }
+        .mb-20 { margin-bottom: 20px; }
+        .p-20 { padding: 20px; }
+
+        .text-success { color: #10b981; }
+        .text-danger { color: #ef4444; }
+        .text-warning { color: #f59e0b; }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                text-align: center;
+                padding: 12px 16px;
+            }
+            .nav-links {
+                justify-content: center;
+            }
+            .container {
+                padding: 16px;
+            }
+            h1 { font-size: 24px; }
+            h2 { font-size: 20px; }
+            th, td {
+                padding: 10px 12px;
+                font-size: 13px;
+            }
+        }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="header">
+        <div class="logo">
+            🏐 ВолейболСтат
+            <span>v1.0</span>
+        </div>
+        <div class="nav-links">
+            <a href="/">🏠 Главная</a>
+            <a href="/players" id="playersLink">👥 Игроки</a>
+            <a href="/matches">📋 Матчи</a>
+            <a href="/matches/select" id="matchControlLink">🎮 Управление матчем</a>
+            <a href="/stats">📊 Статистика</a>
+            <a href="/instructions">📖 Инструкция</a>
+            <a href="/create-match" id="createMatchMenuLink" style="display: none;">➕ Новый матч</a>
+            <a href="/login" id="loginLink">🔐 Вход</a>
+            <div id="userInfo" style="display: none;">
+                👋 <span id="userName"></span>
+                <button id="logoutBtn" title="Выйти">🚪</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+
+    <script>
+        // Функция обновления интерфейса в зависимости от авторизации
+        function updateAuthUI() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            const currentUser = isLoggedIn ? JSON.parse(localStorage.getItem('currentUser') || 'null') : null;
+            const isCoach = isLoggedIn && currentUser && (currentUser.role === 'coach' || currentUser.role === 'admin');
+
+            const loginLink = document.getElementById('loginLink');
+            const userInfo = document.getElementById('userInfo');
+            const userNameSpan = document.getElementById('userName');
+            const matchControlLink = document.getElementById('matchControlLink');
+            const playersLink = document.getElementById('playersLink');
+            const createMatchMenuLink = document.getElementById('createMatchMenuLink');
+
+            if (isLoggedIn && currentUser) {
+                if (loginLink) loginLink.style.display = 'none';
+                if (userInfo) {
+                    userInfo.style.display = 'flex';
+                    if (userNameSpan) userNameSpan.innerText = currentUser.name;
+                }
+                if (matchControlLink) matchControlLink.style.display = isCoach ? 'inline-block' : 'none';
+                if (createMatchMenuLink) createMatchMenuLink.style.display = isCoach ? 'inline-block' : 'none';
+            } else {
+                if (loginLink) loginLink.style.display = 'inline-block';
+                if (userInfo) userInfo.style.display = 'none';
+                if (matchControlLink) matchControlLink.style.display = 'none';
+                if (createMatchMenuLink) createMatchMenuLink.style.display = 'none';
+            }
+
+            if (playersLink) playersLink.style.display = 'inline-block';
+        }
+
+        // Вызываем при загрузке
+        updateAuthUI();
+
+        // Следим за изменениями в localStorage
+        window.addEventListener('storage', (e) => {
+            if (e.key === 'isLoggedIn' || e.key === 'currentUser') {
+                updateAuthUI();
+            }
+        });
+
+        // Выход
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+            logoutBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('isLoggedIn');
+                localStorage.removeItem('match_lineup');
+                window.location.href = '/';
+            });
+        }
+
+        // Пасхалка: клик по логотипу 5 раз
+        const logo = document.querySelector('.logo');
+        let clickCount = 0;
+
+        if (logo) {
+            logo.addEventListener('click', () => {
+                clickCount++;
+                if (clickCount >= 5) {
+                    alert('🎉 Спасибо, что пользуетесь нашей системой! 🎉\nРазработчик: студент БГПУ');
+                    clickCount = 0;
+                }
+                setTimeout(() => { clickCount = 0; }, 3000);
+            });
+        }
+
+        // Пасхалка: стрелка вверх 3 раза
+        let upCount = 0;
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowUp') {
+                upCount++;
+                if (upCount === 3) {
+                    alert('🏐 Волейбольная статистика v2.0\nРазработано студентом БГПУ\n© 2026 Все права защищены');
+                    upCount = 0;
+                }
+                setTimeout(() => { upCount = 0; }, 2000);
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

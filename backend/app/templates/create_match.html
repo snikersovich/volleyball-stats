@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block title %}Создание матча{% endblock %}
+
+{% block content %}
+    <h1>🏐 Создание нового матча</h1>
+    <p style="color: white; text-align: center; font-size: 16px;">Заполните форму для создания матча. Доступно только администратору.</p>
+
+    <div class="card" style="max-width: 600px; margin: 0 auto;">
+        <form id="createMatchForm">
+            <div class="form-group">
+                <label>🏆 Команда хозяев</label>
+                <input type="text" id="teamA" placeholder="БГПУ" required>
+            </div>
+
+            <div class="form-group">
+                <label>🏆 Команда гостей</label>
+                <input type="text" id="teamB" placeholder="ДальГАУ" required>
+            </div>
+
+            <div class="form-group">
+                <label>🎯 Формат матча</label>
+                <select id="matchFormat" class="form-control">
+                    <option value="5">До 3 побед (из 5 партий)</option>
+                    <option value="3">До 2 побед (из 3 партий)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>🎯 Кто подаёт первым?</label>
+                <select id="firstServe" class="form-control">
+                    <option value="A">Команда хозяев</option>
+                    <option value="B">Команда гостей</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>📅 Дата матча</label>
+                <input type="date" id="matchDate" required>
+            </div>
+
+            <div class="form-group">
+                <label>⏰ Время начала</label>
+                <input type="time" id="matchTime" required>
+            </div>
+
+            <div class="form-group">
+                <label>📍 Место проведения</label>
+                <input type="text" id="venue" placeholder="Спорткомплекс БГПУ" required>
+            </div>
+
+            <div style="display: flex; gap: 15px; margin-top: 20px;">
+                <button type="submit" class="btn">✅ Создать матч</button>
+                <a href="/matches/select" class="btn-outline" style="padding: 10px 22px;">↩️ Назад</a>
+            </div>
+        </form>
+    </div>
+
+    <div id="message" style="margin-top: 20px; text-align: center;"></div>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
+        const isAdmin = currentUser && currentUser.role === 'admin';
+
+        if (!isAdmin) {
+            document.getElementById('createMatchForm').style.display = 'none';
+            document.getElementById('message').innerHTML = '<div class="card" style="background: #fee2e2; color: #dc2626;">⛔ Доступ запрещён. Только для администратора.</div>';
+        }
+
+        document.getElementById('createMatchForm')?.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const teamA = document.getElementById('teamA').value;
+            const teamB = document.getElementById('teamB').value;
+            const matchFormat = parseInt(document.getElementById('matchFormat').value);
+            const firstServe = document.getElementById('firstServe').value;
+
+            const newMatch = {
+                id: Date.now(),
+                team_a: teamA,
+                team_b: teamB,
+                match_format: matchFormat,
+                first_serve: firstServe,
+                date: document.getElementById('matchDate').value,
+                time: document.getElementById('matchTime').value,
+                venue: document.getElementById('venue').value,
+                status: 'scheduled'
+            };
+            
+            let matches = JSON.parse(localStorage.getItem('volleyball_matches') || '[]');
+            matches.push(newMatch);
+            localStorage.setItem('volleyball_matches', JSON.stringify(matches));
+            
+            document.getElementById('message').innerHTML = '<div class="card" style="background: #d1fae5; color: #065f46;">✅ Матч успешно создан!</div>';
+            document.getElementById('createMatchForm').reset();
+            
+            setTimeout(() => {
+                window.location.href = '/matches/select';
+            }, 1500);
+        });
+    </script>
+{% endblock %}
