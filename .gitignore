@@ -2,38 +2,65 @@
 venv/
 env/
 ENV/
+env.bak/
+venv.bak/
 
 # Python
 __pycache__/
-*.pyc
-*.pyo
+*.py[cod]
+*$py.class
 *.so
 *.egg
 *.egg-info/
 dist/
 build/
+*.pyc
 
 # Файлы с секретами
 .env
+.env.local
+.env.*.local
 
 # База данных (локальная)
 *.db
 *.sqlite
 *.sqlite3
+*.db-journal
+postgres_data/
 
 # Логи
 *.log
+logs/
+*.pid
 
 # IDE
 .idea/
 .vscode/
 *.swp
 *.swo
-
-# Фронтенд (если появится)
-node_modules/
-dist/
-.cache/
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
 
 # Docker
 *.pid
+docker-compose.override.yml
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Файлы проекта (которые не нужно заливать)
+*.bak
+*.tmp
+*.temp
