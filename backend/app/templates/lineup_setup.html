@@ -7,32 +7,20 @@
     <p>Перетащите игроков из списка на поле. Нажмите "Начать матч", когда всё готово.</p>
 
     <div style="display: flex; flex-wrap: wrap; gap: 20px;">
-        <!-- Список игроков слева -->
         <div style="flex: 1; min-width: 200px; background: white; padding: 15px; border-radius: 16px; border: 1px solid #e2e8f0;">
             <h3>📋 Состав команды</h3>
-            <div id="players-list">
-                {% for player in team_a_players %}
-                <div class="player-drag" draggable="true" data-player-id="{{ player.id }}" data-player-number="{{ player.number }}" data-player-name="{{ player.name }}" data-player-position="{{ player.position }}">
-                    <span style="background: #1a1a2e; color: white; padding: 5px 10px; border-radius: 8px; display: inline-block; width: 35px;">{{ player.number }}</span>
-                    {{ player.name }}
-                    <small style="color: #64748b;">({{ player.position_name }})</small>
-                </div>
-                {% endfor %}
-            </div>
+            <div id="players-list"></div>
         </div>
 
-        <!-- Поле справа -->
         <div style="flex: 2; min-width: 400px;">
             <div style="background: linear-gradient(145deg, #12121a 0%, #0a0a10 100%); padding: 20px; border-radius: 20px; border: 1px solid rgba(233,69,96,0.2);">
                 <h3 style="color: white; text-align: center;">🏐 Волейбольная площадка</h3>
 
-                <!-- СЕТКА СВЕРХУ -->
                 <div style="text-align: center; margin-bottom: 15px;">
                     <div style="background: linear-gradient(90deg, #e94560, #ff6b8a, #e94560); width: 100%; height: 4px; border-radius: 2px;"></div>
                     <div style="color: rgba(255,255,255,0.6); font-size: 11px; margin-top: 5px;">🔴 СЕТКА</div>
                 </div>
 
-                <!-- Зоны под сеткой -->
                 <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
                     <div class="court-cell" data-zone="front_left" style="background: linear-gradient(145deg, #1e1e2a 0%, #161622 100%); min-height: 100px; border-radius: 12px; padding: 10px; text-align: center; color: white; border: 1px solid rgba(233,69,96,0.2);">
                         <div style="font-size: 11px; background: rgba(0,0,0,0.6); display: inline-block; padding: 2px 10px; border-radius: 10px;">ЗОНА 4</div>
@@ -61,7 +49,6 @@
                 </div>
             </div>
 
-            <!-- Кнопка старта -->
             <div style="margin-top: 20px; text-align: center;">
                 <button id="start-match-btn" class="btn" style="background: green; font-size: 18px; padding: 12px 30px;">🏐 НАЧАТЬ МАТЧ</button>
             </div>
@@ -107,73 +94,162 @@
     </style>
 
     <script>
-        // Получение параметров из URL
         const urlParams = new URLSearchParams(window.location.search);
-        const teamAName = urlParams.get('team_a') || 'БГПУ';
-        const teamBName = urlParams.get('team_b') || 'ДальГАУ';
-        const firstServe = urlParams.get('first_serve') || 'A';
-        const matchFormat = urlParams.get('match_format') || '5';
+        const matchId = urlParams.get('match_id');
 
-        // Сохраняем в localStorage для страницы управления матчем
-        localStorage.setItem('match_team_a', teamAName);
-        localStorage.setItem('match_team_b', teamBName);
-        localStorage.setItem('match_first_serve', firstServe);
-        localStorage.setItem('match_format', matchFormat);
-
-        // Проверка, не начат ли уже матч
-        const matchInProgress = localStorage.getItem('match_in_progress');
-        if (matchInProgress === 'true') {
-            alert('Матч уже в процессе! Завершите его или обновите страницу.');
-            window.location.href = '/';
+        if (!matchId) {
+            alert('Ошибка: ID матча не передан');
+            window.location.href = '/matches/select';
         }
 
+        let players = [];
         let lineup = {
             front_left: null, front_center: null, front_right: null,
             back_left: null, back_center: null, back_right: null
         };
 
-        document.querySelectorAll('.player-drag').forEach(player => {
-            player.addEventListener('dragstart', (e) => {
-                e.dataTransfer.setData('text/plain', JSON.stringify({
-                    id: player.dataset.playerId,
-                    number: player.dataset.playerNumber,
-                    name: player.dataset.playerName,
-                    position: player.dataset.playerPosition
-                }));
-            });
-        });
+        // Проверка статуса матча
+        async function checkMatchStatus() {
+            try {
+                const response = await fetch(`/api/matches/${matchId}`);
+                const match = await response.json();
+                if (match.status === 'completed') {
+                    alert('Этот матч уже завершён!');
+                    window.location.href = '/matches/select';
+                    return false;
+                }
+                return true;
+            } catch (error) {
+                console.error('Ошибка проверки статуса:', error);
+                alert('Ошибка при проверке статуса матча');
+                window.location.href = '/matches/select';
+                return false;
+            }
+        }
 
-        document.querySelectorAll('.player-slot').forEach(slot => {
-            slot.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                slot.parentElement.classList.add('drag-over');
-            });
-            slot.addEventListener('dragleave', () => {
-                slot.parentElement.classList.remove('drag-over');
-            });
-            slot.addEventListener('drop', (e) => {
-                e.preventDefault();
-                slot.parentElement.classList.remove('drag-over');
-                const playerData = JSON.parse(e.dataTransfer.getData('text/plain'));
-                const position = slot.dataset.position;
-                lineup[position] = playerData;
+        async function loadPlayers() {
+            try {
+                const response = await fetch('/api/players');
+                players = await response.json();
+                renderPlayersList();
+            } catch (error) {
+                console.error('Ошибка загрузки игроков:', error);
+            }
+        }
 
-                let positionIcon = '';
-                if (playerData.position === 'setter') positionIcon = '🎯 ';
-                else if (playerData.position === 'libero') positionIcon = '🛡️ ';
-
-                slot.innerHTML = `<div class="player-in-slot">${positionIcon}${playerData.number}. ${playerData.name}</div>`;
+        function renderPlayersList() {
+            const container = document.getElementById('players-list');
+            container.innerHTML = '';
+            players.forEach(player => {
+                const playerDiv = document.createElement('div');
+                playerDiv.className = 'player-drag';
+                playerDiv.setAttribute('draggable', 'true');
+                playerDiv.setAttribute('data-player-id', player.id);
+                playerDiv.setAttribute('data-player-number', player.number);
+                playerDiv.setAttribute('data-player-name', player.name);
+                playerDiv.setAttribute('data-player-position', player.position);
+                playerDiv.innerHTML = `
+                    <span style="background: #1a1a2e; color: white; padding: 5px 10px; border-radius: 8px; display: inline-block; width: 35px;">${player.number}</span>
+                    ${player.name}
+                    <small style="color: #64748b;">(${getPositionName(player.position)})</small>
+                `;
+                container.appendChild(playerDiv);
             });
-        });
+            initDragAndDrop();
+        }
 
-        document.getElementById('start-match-btn').addEventListener('click', () => {
+        function getPositionName(position) {
+            const names = {
+                'diagonal': 'Диагональный', 'outside': 'Доигровщик', 'middle': 'Центральный блокирующий',
+                'setter': 'Связующий', 'libero': 'Либеро', 'opposite': 'Диагональный'
+            };
+            return names[position] || position;
+        }
+
+        function initDragAndDrop() {
+            document.querySelectorAll('.player-drag').forEach(player => {
+                player.addEventListener('dragstart', (e) => {
+                    e.dataTransfer.setData('text/plain', JSON.stringify({
+                        id: player.dataset.playerId,
+                        number: player.dataset.playerNumber,
+                        name: player.dataset.playerName,
+                        position: player.dataset.playerPosition
+                    }));
+                });
+            });
+
+            document.querySelectorAll('.player-slot').forEach(slot => {
+                slot.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    slot.parentElement.classList.add('drag-over');
+                });
+                slot.addEventListener('dragleave', () => {
+                    slot.parentElement.classList.remove('drag-over');
+                });
+                slot.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    slot.parentElement.classList.remove('drag-over');
+                    const playerData = JSON.parse(e.dataTransfer.getData('text/plain'));
+                    const position = slot.dataset.position;
+                    lineup[position] = playerData;
+                    slot.innerHTML = `<div class="player-in-slot">🎽 ${playerData.number}. ${playerData.name}</div>`;
+                });
+            });
+        }
+
+        document.getElementById('start-match-btn').addEventListener('click', async () => {
             const empty = Object.values(lineup).some(v => v === null);
             if (empty) {
                 alert('Заполните все позиции на поле!');
                 return;
             }
-            localStorage.setItem('match_lineup', JSON.stringify(lineup));
-            window.location.href = '/match/live';
+
+            try {
+                // Сохраняем расстановку
+                await fetch('/api/lineup', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ match_id: parseInt(matchId), lineup: lineup })
+                });
+
+                // Загружаем данные о матче
+                const matchResponse = await fetch(`/api/matches/${matchId}`);
+                const match = await matchResponse.json();
+
+                // Создаём начальное состояние матча
+                const initialState = {
+                    match_id: parseInt(matchId),
+                    current_set: 1,
+                    sets_won_a: 0,
+                    sets_won_b: 0,
+                    current_score_a: 0,
+                    current_score_b: 0,
+                    serving_team: match.first_serve,
+                    timeouts_a: 2,
+                    timeouts_b: 2,
+                    player_stats: {}
+                };
+
+                await fetch('/api/match-state', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(initialState)
+                });
+
+                // Переходим на страницу управления матчем с ID в URL
+                window.location.href = `/match/live?match_id=${matchId}`;
+
+            } catch (error) {
+                console.error('Ошибка сохранения:', error);
+                alert('Ошибка при сохранении расстановки');
+            }
         });
+
+        // Инициализация
+        (async function init() {
+            const isActive = await checkMatchStatus();
+            if (!isActive) return;
+            await loadPlayers();
+        })();
     </script>
 {% endblock %}

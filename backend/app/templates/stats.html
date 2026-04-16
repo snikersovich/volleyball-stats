@@ -82,8 +82,7 @@
                 </tr>
             </thead>
             <tbody id="statsTableBody">
-                <tr><td colspan="13" style="text-align: center;">Загрузка......</td>
-                </tr>
+                <tr><td colspan="13" style="text-align: center;">Загрузка......</td></tr>
             </tbody>
         </table>
     </div>
@@ -95,37 +94,56 @@
     </style>
 
     <script>
-        let players = [], matchHistory = [], currentStats = {};
+        let players = [];
+        let matches = [];
+        let currentStats = {};
         let attackChart = null, serveChart = null;
 
-        function loadData() {
-            const savedPlayers = localStorage.getItem('volleyball_players');
-            if (savedPlayers) players = JSON.parse(savedPlayers);
-            else players = [
-                { id: 1, number: 4, name: "Иванов Иван", position: "diagonal" },
-                { id: 2, number: 7, name: "Петров Пётр", position: "outside" },
-                { id: 3, number: 1, name: "Сидоров Алексей", position: "setter" },
-                { id: 4, number: 14, name: "Соколов Дмитрий", position: "opposite" },
-                { id: 5, number: 9, name: "Козлов Андрей", position: "middle" },
-                { id: 6, number: 5, name: "Михайлов Сергей", position: "libero" }
-            ];
+        // ========== ЗАГРУЗКА ДАННЫХ ИЗ API ==========
+        async function loadPlayers() {
+            try {
+                const response = await fetch('/api/players');
+                players = await response.json();
+            } catch (error) {
+                console.error('Ошибка загрузки игроков:', error);
+            }
+        }
 
-            matchHistory = JSON.parse(localStorage.getItem('match_history') || '[]');
-            updateMatchFilter();
+        async function loadMatches() {
+            try {
+                const response = await fetch('/api/matches');
+                matches = await response.json();
+                updateMatchFilter();
+            } catch (error) {
+                console.error('Ошибка загрузки матчей:', error);
+            }
+        }
+
+        async function loadOverallStats() {
+            try {
+                const response = await fetch('/api/overall-stats');
+                currentStats = await response.json();
+            } catch (error) {
+                console.error('Ошибка загрузки статистики:', error);
+            }
+        }
+
+        async function loadMatchStats(matchId) {
+            try {
+                const response = await fetch(`/api/match-state/${matchId}`);
+                const state = await response.json();
+                currentStats = state.player_stats || {};
+            } catch (error) {
+                console.error('Ошибка загрузки статистики матча:', error);
+            }
         }
 
         function updateMatchFilter() {
             const select = document.getElementById('matchFilter');
             select.innerHTML = '<option value="all">🏆 Все матчи</option>';
-            matchHistory.forEach((m, i) => {
-                select.innerHTML += `<option value="${i}">📅 ${m.date} | ${m.team_a} ${m.sets_won_a}:${m.sets_won_b} ${m.team_b}</option>`;
+            matches.forEach((match, index) => {
+                select.innerHTML += `<option value="${match.id}">📅 ${match.date} | ${match.team_a_name} ${match.sets_won_a || 0}:${match.sets_won_b || 0} ${match.team_b_name}</option>`;
             });
-        }
-
-        function getStats(matchIndex) {
-            if (matchIndex === 'all') return JSON.parse(localStorage.getItem('volleyball_stats') || '{}');
-            const match = matchHistory[matchIndex];
-            return match?.player_stats || {};
         }
 
         function getPositionName(p) {
@@ -172,20 +190,31 @@
             });
         }
 
-        function render() {
-            const matchIdx = document.getElementById('matchFilter').value;
+        async function render() {
+            const matchId = document.getElementById('matchFilter').value;
             const posFilter = document.getElementById('positionFilter').value;
             const sortBy = document.getElementById('sortBy').value;
 
-            currentStats = getStats(matchIdx);
+            // Загружаем данные в зависимости от выбора
+            if (matchId === 'all') {
+                await loadOverallStats();
+            } else {
+                await loadMatchStats(parseInt(matchId));
+            }
 
+            // Отображаем информацию о матче
             const infoDiv = document.getElementById('matchInfo');
-            if (matchIdx !== 'all' && matchHistory[matchIdx]) {
-                const m = matchHistory[matchIdx];
-                infoDiv.style.display = 'block';
-                infoDiv.innerHTML = `<div><span class="match-badge">📅 ${m.date}</span><span class="match-badge">🏆 ${m.team_a} ${m.sets_won_a}:${m.sets_won_b} ${m.team_b}</span></div>`;
-            } else { infoDiv.style.display = 'none'; }
+            if (matchId !== 'all') {
+                const match = matches.find(m => m.id == matchId);
+                if (match) {
+                    infoDiv.style.display = 'block';
+                    infoDiv.innerHTML = `<div><span class="match-badge">📅 ${match.date}</span><span class="match-badge">🏆 ${match.team_a_name} ${match.sets_won_a || 0}:${match.sets_won_b || 0} ${match.team_b_name}</span></div>`;
+                }
+            } else {
+                infoDiv.style.display = 'none';
+            }
 
+            // Фильтрация по позиции
             let filtered = players.filter(p => posFilter === 'all' || p.position === posFilter);
             let chartData = [];
 
@@ -211,6 +240,7 @@
                 chartData.push(p);
             });
 
+            // Сортировка
             filtered.sort((a,b) => {
                 if (sortBy === 'number') return a.number - b.number;
                 if (sortBy === 'name') return a.name.localeCompare(b.name);
@@ -225,7 +255,7 @@
 
             if (filtered.length === 0) {
                 updateCharts([]);
-                tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;">Нет данных для отображения</td></td>';
+                tbody.innerHTML = '<tr><td colspan="13" style="text-align:center;">Нет данных для отображения</td></tr>';
                 return;
             }
 
@@ -277,20 +307,22 @@
                 <div>${charts ? charts.outerHTML : ''}</div>
                 <div>${element.outerHTML}</div>
             `;
-            
+
             html2pdf().set(opt).from(printContent).save();
         }
-        
+
         function reset() {
             document.getElementById('matchFilter').value = 'all';
             document.getElementById('positionFilter').value = 'all';
             document.getElementById('sortBy').value = 'number';
             render();
         }
-        
-        document.addEventListener('DOMContentLoaded', () => {
-            loadData();
-            render();
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadPlayers();
+            await loadMatches();
+            await render();
+
             document.getElementById('applyFiltersBtn').addEventListener('click', render);
             document.getElementById('resetFiltersBtn').addEventListener('click', reset);
             document.getElementById('matchFilter').addEventListener('change', render);

@@ -5,53 +5,62 @@
 {% block content %}
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
         <h1>📋 Выберите матч</h1>
-        <a href="/match/${match.id}/lineup?team_a=${encodeURIComponent(match.team_a)}&team_b=${encodeURIComponent(match.team_b)}&first_serve=${match.first_serve}&match_format=${match.match_format}" class="btn">⚡ Управлять матчем</a>
+        <a href="/create-match" id="createMatchLink" class="btn" style="display: none;">➕ Создать матч</a>
     </div>
-    
-    <div id="matchesList"></div>
+
+    <div id="matchesList">...</div>
 
     <script>
         const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
         const isAdmin = currentUser && currentUser.role === 'admin';
-        
+
         const createLink = document.getElementById('createMatchLink');
         if (createLink) {
             createLink.style.display = isAdmin ? 'inline-block' : 'none';
         }
-        
-        function loadMatches() {
-            let matches = JSON.parse(localStorage.getItem('volleyball_matches') || '[]');
-            
-            const container = document.getElementById('matchesList');
-            container.innerHTML = '';
 
-            if (matches.length === 0) {
-                container.innerHTML = '<div class="card" style="text-align: center;">Нет созданных матчей. Администратор может создать новый.</div>';
-                return;
+        async function loadMatches() {
+            try {
+                const response = await fetch('/api/matches');
+                const allMatches = await response.json();
+
+                // Показываем только запланированные матчи (не завершённые)
+                const activeMatches = allMatches.filter(m => m.status !== 'completed');
+
+                const container = document.getElementById('matchesList');
+                container.innerHTML = '';
+
+                if (activeMatches.length === 0) {
+                    container.innerHTML = '<div class="card" style="text-align: center;">Нет активных матчей. Администратор может создать новый.</div>';
+                    return;
+                }
+
+                activeMatches.forEach(match => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.style.marginBottom = '15px';
+                    card.style.display = 'flex';
+                    card.style.justifyContent = 'space-between';
+                    card.style.alignItems = 'center';
+                    card.style.flexWrap = 'wrap';
+
+                    card.innerHTML = `
+                        <div>
+                            <strong>🏆 ${match.team_a_name} vs ${match.team_b_name}</strong><br>
+                            <small>📅 ${match.date} | ⏰ ${match.time} | 📍 ${match.venue}</small>
+                            <br>
+                            <small>Статус: <span class="badge" style="background: #f59e0b;">⏳ Запланирован</span></small>
+                        </div>
+                        <div>
+                            <a href="/match/${match.id}/lineup?match_id=${match.id}" class="btn">⚡ Управлять матчем</a>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Ошибка загрузки матчей:', error);
+                document.getElementById('matchesList').innerHTML = '<div class="card" style="text-align: center; color: red;">Ошибка загрузки матчей</div>';
             }
-
-            matches.forEach(match => {
-                const card = document.createElement('div');
-                card.className = 'card';
-                card.style.marginBottom = '15px';
-                card.style.display = 'flex';
-                card.style.justifyContent = 'space-between';
-                card.style.alignItems = 'center';
-                card.style.flexWrap = 'wrap';
-
-                card.innerHTML = `
-                    <div>
-                        <strong>🏆 ${match.team_a} vs ${match.team_b}</strong><br>
-                        <small>📅 ${match.date} | ⏰ ${match.time} | 📍 ${match.venue}</small>
-                        <br>
-                        <small>Статус: <span class="badge" style="background: #f59e0b;">⏳ Запланирован</span></small>
-                    </div>
-                    <div>
-                        <a href="/match/${match.id}/lineup?team_a=${encodeURIComponent(match.team_a)}&team_b=${encodeURIComponent(match.team_b)}&first_serve=${match.first_serve}" class="btn">⚡ Управлять матчем</a>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
         }
         
         loadMatches();

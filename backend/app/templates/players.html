@@ -11,27 +11,35 @@
     <div class="table-wrapper">
         <table>
             <thead>
-                <tr><th>№</th><th>Игрок</th><th>Позиция</th><th style="text-align: center;" id="actionsHeader" style="display: none;">Действия</th></tr>
+                <tr>
+                    <th>№</th>
+                    <th>Игрок</th>
+                    <th>Позиция</th>
+                    <th style="text-align: center;" id="actionsHeader" style="display: none;">Действия</th>
+                </tr>
             </thead>
-            <tbody id="playersTableBody"></tbody>
+            <tbody id="playersTableBody">
+                <tr><td colspan="4" style="text-align: center;">Загрузка...</td></tr>
+            </tbody>
         </table>
     </div>
 
+    <!-- Модальное окно для добавления/редактирования -->
     <div id="playerModal" class="modal">
         <div class="modal-content">
-            <h2 id="modalTitle" style="color: #1e293b;">Добавить игрока</h2>
+            <h2 id="modalTitle">Добавить игрока</h2>
             <input type="hidden" id="playerId">
             <div class="form-group">
                 <label>Номер:</label>
-                <input type="number" id="playerNumber">
+                <input type="number" id="playerNumber" class="form-control">
             </div>
             <div class="form-group">
                 <label>Фамилия и имя:</label>
-                <input type="text" id="playerName">
+                <input type="text" id="playerName" class="form-control">
             </div>
             <div class="form-group">
                 <label>Позиция:</label>
-                <select id="playerPosition">
+                <select id="playerPosition" class="form-control">
                     <option value="diagonal">Диагональный</option>
                     <option value="outside">Доигровщик</option>
                     <option value="middle">Центральный блокирующий</option>
@@ -49,53 +57,53 @@
     <script>
         const currentUser = JSON.parse(localStorage.getItem('currentUser') || 'null');
         const isCoach = currentUser && (currentUser.role === 'coach' || currentUser.role === 'admin');
-        
+
         if (isCoach) {
             document.getElementById('addPlayerBtn').style.display = 'inline-block';
             document.getElementById('actionsHeader').style.display = 'table-cell';
         }
-        
-        let players = [];
 
-        function loadPlayers() {
-            const saved = localStorage.getItem('volleyball_players');
-            if (saved) {
-                players = JSON.parse(saved);
-            } else {
-                players = [
-                    { id: 1, number: 4, name: "Иванов Иван", position: "diagonal" },
-                    { id: 2, number: 7, name: "Петров Пётр", position: "outside" },
-                    { id: 3, number: 1, name: "Сидоров Алексей", position: "setter" },
-                    { id: 4, number: 14, name: "Соколов Дмитрий", position: "opposite" },
-                    { id: 5, number: 9, name: "Козлов Андрей", position: "middle" },
-                    { id: 6, number: 5, name: "Михайлов Сергей", position: "libero" }
-                ];
-                savePlayers();
-            }
-            renderTable();
-        }
-
-        function savePlayers() {
-            localStorage.setItem('volleyball_players', JSON.stringify(players));
-        }
-
+        // Функция получения позиции на русском
         function getPositionName(position) {
             const names = {
-                'diagonal': 'Диагональный', 'outside': 'Доигровщик', 'middle': 'Центральный блокирующий',
-                'setter': 'Связующий', 'libero': 'Либеро', 'opposite': 'Диагональный'
+                'diagonal': 'Диагональный',
+                'outside': 'Доигровщик',
+                'middle': 'Центральный блокирующий',
+                'setter': 'Связующий',
+                'libero': 'Либеро',
+                'opposite': 'Диагональный'
             };
             return names[position] || position;
         }
 
-        function renderTable() {
+        // Загрузка игроков из API
+        async function loadPlayers() {
+            try {
+                const response = await fetch('/api/players');
+                const players = await response.json();
+                renderTable(players);
+            } catch (error) {
+                console.error('Ошибка загрузки игроков:', error);
+                document.getElementById('playersTableBody').innerHTML = '<tr><td colspan="4" style="text-align: center; color: red;">Ошибка загрузки данных</td></tr>';
+            }
+        }
+
+        // Отображение таблицы
+        function renderTable(players) {
             const tbody = document.getElementById('playersTableBody');
             tbody.innerHTML = '';
+
+            if (players.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align: center;">Нет игроков. Добавьте первого!</td></tr>';
+                return;
+            }
+
             players.forEach(player => {
                 const row = tbody.insertRow();
                 row.insertCell(0).innerHTML = `<strong>${player.number}</strong>`;
                 row.insertCell(1).innerHTML = player.name;
                 row.insertCell(2).innerHTML = getPositionName(player.position);
-                
+
                 if (isCoach) {
                     row.insertCell(3).innerHTML = `
                         <div style="display: flex; gap: 8px; justify-content: center;">
@@ -105,7 +113,7 @@
                     `;
                 }
             });
-            
+
             if (isCoach) {
                 document.querySelectorAll('.edit-btn').forEach(btn => {
                     btn.addEventListener('click', () => editPlayer(parseInt(btn.dataset.id)));
@@ -116,26 +124,43 @@
             }
         }
 
-        function editPlayer(id) {
-            const player = players.find(p => p.id === id);
-            if (player) {
-                document.getElementById('playerId').value = player.id;
-                document.getElementById('playerNumber').value = player.number;
-                document.getElementById('playerName').value = player.name;
-                document.getElementById('playerPosition').value = player.position;
-                document.getElementById('modalTitle').innerText = 'Редактировать игрока';
-                document.getElementById('playerModal').style.display = 'flex';
+        // Редактирование игрока
+        async function editPlayer(id) {
+            try {
+                const response = await fetch('/api/players');
+                const players = await response.json();
+                const player = players.find(p => p.id === id);
+                if (player) {
+                    document.getElementById('playerId').value = player.id;
+                    document.getElementById('playerNumber').value = player.number;
+                    document.getElementById('playerName').value = player.name;
+                    document.getElementById('playerPosition').value = player.position;
+                    document.getElementById('modalTitle').innerText = 'Редактировать игрока';
+                    document.getElementById('playerModal').style.display = 'flex';
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки игрока:', error);
             }
         }
 
-        function deletePlayer(id) {
-            if (confirm('Удалить игрока?')) {
-                players = players.filter(p => p.id !== id);
-                savePlayers();
-                renderTable();
+        // Удаление игрока
+        async function deletePlayer(id) {
+            if (!confirm('Удалить игрока?')) return;
+
+            try {
+                const response = await fetch(`/api/players/${id}`, { method: 'DELETE' });
+                if (response.ok) {
+                    loadPlayers();
+                } else {
+                    alert('Ошибка при удалении');
+                }
+            } catch (error) {
+                console.error('Ошибка удаления:', error);
+                alert('Ошибка при удалении');
             }
         }
 
+        // Добавление игрока
         function addPlayer() {
             document.getElementById('playerId').value = '';
             document.getElementById('playerNumber').value = '';
@@ -145,41 +170,68 @@
             document.getElementById('playerModal').style.display = 'flex';
         }
 
-        function savePlayer() {
-            const id = parseInt(document.getElementById('playerId').value);
+        // Сохранение игрока
+        async function savePlayer() {
+            const id = document.getElementById('playerId').value;
             const number = parseInt(document.getElementById('playerNumber').value);
             const name = document.getElementById('playerName').value.trim();
             const position = document.getElementById('playerPosition').value;
-            
-            if (!number || !name) { alert('Заполните все поля!'); return; }
-            
-            if (id) {
-                const index = players.findIndex(p => p.id === id);
-                if (index !== -1) players[index] = { ...players[index], number, name, position };
-            } else {
-                const newId = Math.max(...players.map(p => p.id), 0) + 1;
-                players.push({ id: newId, number, name, position });
+
+            if (!number || !name) {
+                alert('Заполните все поля!');
+                return;
             }
-            
-            savePlayers();
-            renderTable();
-            document.getElementById('playerModal').style.display = 'none';
+
+            const playerData = { number, name, position };
+
+            try {
+                let response;
+                if (id) {
+                    // Обновление
+                    response = await fetch(`/api/players/${id}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(playerData)
+                    });
+                } else {
+                    // Создание
+                    response = await fetch('/api/players', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(playerData)
+                    });
+                }
+
+                if (response.ok) {
+                    loadPlayers();
+                    document.getElementById('playerModal').style.display = 'none';
+                } else {
+                    const error = await response.json();
+                    alert('Ошибка: ' + JSON.stringify(error));
+                }
+            } catch (error) {
+                console.error('Ошибка сохранения:', error);
+                alert('Ошибка при сохранении');
+            }
         }
 
+        // Обработчики событий
         if (isCoach) {
             document.getElementById('addPlayerBtn').addEventListener('click', addPlayer);
             document.getElementById('savePlayerBtn').addEventListener('click', savePlayer);
         }
-        
+
         document.getElementById('closeModalBtn').addEventListener('click', () => {
             document.getElementById('playerModal').style.display = 'none';
         });
+
         document.getElementById('playerModal').addEventListener('click', (e) => {
             if (e.target === document.getElementById('playerModal')) {
                 document.getElementById('playerModal').style.display = 'none';
             }
         });
-        
+
+        // Загрузка данных при старте
         loadPlayers();
     </script>
 {% endblock %}

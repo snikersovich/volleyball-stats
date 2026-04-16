@@ -67,36 +67,40 @@
             document.getElementById('message').innerHTML = '<div class="card" style="background: #fee2e2; color: #dc2626;">⛔ Доступ запрещён. Только для администратора.</div>';
         }
 
-        document.getElementById('createMatchForm')?.addEventListener('submit', (e) => {
+        document.getElementById('createMatchForm')?.addEventListener('submit', async (e) => {
             e.preventDefault();
 
-            const teamA = document.getElementById('teamA').value;
-            const teamB = document.getElementById('teamB').value;
-            const matchFormat = parseInt(document.getElementById('matchFormat').value);
-            const firstServe = document.getElementById('firstServe').value;
-
-            const newMatch = {
-                id: Date.now(),
-                team_a: teamA,
-                team_b: teamB,
-                match_format: matchFormat,
-                first_serve: firstServe,
+            const matchData = {
+                team_a_name: document.getElementById('teamA').value,
+                team_b_name: document.getElementById('teamB').value,
+                match_format: parseInt(document.getElementById('matchFormat').value),
+                first_serve: document.getElementById('firstServe').value,
                 date: document.getElementById('matchDate').value,
                 time: document.getElementById('matchTime').value,
-                venue: document.getElementById('venue').value,
-                status: 'scheduled'
+                venue: document.getElementById('venue').value
             };
-            
-            let matches = JSON.parse(localStorage.getItem('volleyball_matches') || '[]');
-            matches.push(newMatch);
-            localStorage.setItem('volleyball_matches', JSON.stringify(matches));
-            
-            document.getElementById('message').innerHTML = '<div class="card" style="background: #d1fae5; color: #065f46;">✅ Матч успешно создан!</div>';
-            document.getElementById('createMatchForm').reset();
-            
-            setTimeout(() => {
-                window.location.href = '/matches/select';
-            }, 1500);
+
+            try {
+                const response = await fetch('/api/matches', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(matchData)
+                });
+
+                if (response.ok) {
+                    document.getElementById('message').innerHTML = '<div class="card" style="background: #d1fae5; color: #065f46;">✅ Матч успешно создан!</div>';
+                    document.getElementById('createMatchForm').reset();
+                    setTimeout(() => {
+                        window.location.href = '/matches/select';
+                    }, 1500);
+                } else {
+                    const error = await response.json();
+                    document.getElementById('message').innerHTML = `<div class="card" style="background: #fee2e2; color: #dc2626;">❌ Ошибка: ${JSON.stringify(error)}</div>`;
+                }
+            } catch (error) {
+                console.error('Ошибка:', error);
+                document.getElementById('message').innerHTML = '<div class="card" style="background: #fee2e2; color: #dc2626;">❌ Ошибка при создании матча</div>';
+            }
         });
     </script>
 {% endblock %}

@@ -4,74 +4,43 @@
 
 {% block content %}
     <h1>🏐 Управление матчем</h1>
-    
-    <!-- Информация о матче -->
+
     <div class="card" style="margin-bottom: 20px;">
         <div style="display: flex; justify-content: space-between; flex-wrap: wrap;">
-            <div><strong>🏆 <span id="teamAName">БГПУ</span></strong></div>
+            <div><strong>🏆 <span id="teamAName">...</span></strong></div>
             <div><strong>📊 Счёт по сетам:</strong> <span id="sets_a">0</span> : <span id="sets_b">0</span></div>
-            <div><strong>🏆 <span id="teamBName">ДальГАУ</span></strong></div>
+            <div><strong>🏆 <span id="teamBName">...</span></strong></div>
         </div>
         <div style="margin-top: 15px; background: #f0f0f0; padding: 10px; border-radius: 12px;">
             <div style="display: flex; flex-wrap: wrap; gap: 20px; justify-content: center;">
                 <div><strong>🎯 Сет:</strong> <span id="set_number" style="font-size: 18px; font-weight: bold;">1</span></div>
                 <div><strong>📊 Счёт в сете:</strong> <span id="score_a" style="font-size: 24px; font-weight: bold; color: #e94560;">0</span> : <span id="score_b" style="font-size: 24px; font-weight: bold; color: #1a1a2e;">0</span></div>
-                <div><strong>🔄 Подаёт:</strong> <span id="serving_team">БГПУ</span></div>
-                <div><strong>⏱️ Тайм-ауты <span id="timeoutsALabel">БГПУ</span>:</strong> <span id="timeouts_a">2</span>/2</div>
-                <div><strong>⏱️ Тайм-ауты <span id="timeoutsBLabel">ДальГАУ</span>:</strong> <span id="timeouts_b">2</span>/2</div>
+                <div><strong>🔄 Подаёт:</strong> <span id="serving_team">...</span></div>
+                <div><strong>⏱️ Тайм-ауты <span id="timeoutsALabel">...</span>:</strong> <span id="timeouts_a">2</span>/2</div>
+                <div><strong>⏱️ Тайм-ауты <span id="timeoutsBLabel">...</span>:</strong> <span id="timeouts_b">2</span>/2</div>
             </div>
         </div>
         <div style="margin-top: 15px;">
-            <button id="timeout_a_btn" class="btn-outline" style="padding: 6px 15px;">⏸️ Тайм-аут <span id="teamANameBtn">БГПУ</span></button>
-            <button id="timeout_b_btn" class="btn-outline" style="padding: 6px 15px;">⏸️ Тайм-аут <span id="teamBNameBtn">ДальГАУ</span></button>
+            <button id="timeout_a_btn" class="btn-outline" style="padding: 6px 15px;">⏸️ Тайм-аут <span id="teamANameBtn">...</span></button>
+            <button id="timeout_b_btn" class="btn-outline" style="padding: 6px 15px;">⏸️ Тайм-аут <span id="teamBNameBtn">...</span></button>
             <button id="opponentErrorBtn" class="btn" style="background: #f59e0b; padding: 6px 15px; margin-left: 10px;">⚠️ Ошибка соперника</button>
             <button id="saveMatchBtn" class="btn" style="background: #3b82f6; padding: 6px 15px; margin-left: 10px;">💾 Сохранить матч</button>
         </div>
     </div>
 
-    <!-- Схема площадки -->
     <div style="background: linear-gradient(145deg, #12121a 0%, #0a0a10 100%); padding: 20px; border-radius: 20px; margin-bottom: 20px; border: 1px solid rgba(233,69,96,0.2);">
         <h3 style="color: white; text-align: center; margin-bottom: 15px;">🏐 Волейбольная площадка</h3>
-
         <div style="text-align: center; margin-bottom: 15px;">
             <div style="background: linear-gradient(90deg, #e94560, #ff6b8a, #e94560); width: 100%; height: 4px; border-radius: 2px;"></div>
             <div style="color: rgba(255,255,255,0.6); font-size: 11px; margin-top: 5px;">🔴 СЕТКА</div>
         </div>
-
-        <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
-            <div class="court-zone" data-zone="front_left" style="background: linear-gradient(145deg, #1e1e2a 0%, #161622 100%); min-height: 100px; border-radius: 12px; padding: 10px; text-align: center; color: white; cursor: pointer; border: 1px solid rgba(233,69,96,0.2);">
-                <div style="font-size: 11px; background: rgba(0,0,0,0.6); display: inline-block; padding: 2px 10px; border-radius: 10px;">ЗОНА 4</div>
-                <div class="player-on-court" data-zone="front_left" style="min-height: 55px; margin-top: 8px;"></div>
-            </div>
-            <div class="court-zone" data-zone="front_center" style="background: linear-gradient(145deg, #1e1e2a 0%, #161622 100%); min-height: 100px; border-radius: 12px; padding: 10px; text-align: center; color: white; cursor: pointer; border: 1px solid rgba(233,69,96,0.2);">
-                <div style="font-size: 11px; background: rgba(0,0,0,0.6); display: inline-block; padding: 2px 10px; border-radius: 10px;">ЗОНА 3</div>
-                <div class="player-on-court" data-zone="front_center" style="min-height: 55px; margin-top: 8px;"></div>
-            </div>
-            <div class="court-zone" data-zone="front_right" style="background: linear-gradient(145deg, #1e1e2a 0%, #161622 100%); min-height: 100px; border-radius: 12px; padding: 10px; text-align: center; color: white; cursor: pointer; border: 1px solid rgba(233,69,96,0.2);">
-                <div style="font-size: 11px; background: rgba(0,0,0,0.6); display: inline-block; padding: 2px 10px; border-radius: 10px;">ЗОНА 2</div>
-                <div class="player-on-court" data-zone="front_right" style="min-height: 55px; margin-top: 8px;"></div>
-            </div>
-            <div class="court-zone" data-zone="back_left" style="background: linear-gradient(145deg, #1a1a26 0%, #12121c 100%); min-height: 100px; border-radius: 12px; padding: 10px; text-align: center; color: white; cursor: pointer; border: 1px solid rgba(233,69,96,0.15);">
-                <div style="font-size: 11px; background: rgba(0,0,0,0.6); display: inline-block; padding: 2px 10px; border-radius: 10px;">ЗОНА 5</div>
-                <div class="player-on-court" data-zone="back_left" style="min-height: 55px; margin-top: 8px;"></div>
-            </div>
-            <div class="court-zone" data-zone="back_center" style="background: linear-gradient(145deg, #1a1a26 0%, #12121c 100%); min-height: 100px; border-radius: 12px; padding: 10px; text-align: center; color: white; cursor: pointer; border: 1px solid rgba(233,69,96,0.15);">
-                <div style="font-size: 11px; background: rgba(0,0,0,0.6); display: inline-block; padding: 2px 10px; border-radius: 10px;">ЗОНА 6</div>
-                <div class="player-on-court" data-zone="back_center" style="min-height: 55px; margin-top: 8px;"></div>
-            </div>
-            <div class="court-zone" data-zone="back_right" style="background: linear-gradient(145deg, #1a1a26 0%, #12121c 100%); min-height: 100px; border-radius: 12px; padding: 10px; text-align: center; color: white; cursor: pointer; border: 1px solid rgba(233,69,96,0.15);">
-                <div style="font-size: 11px; background: rgba(0,0,0,0.6); display: inline-block; padding: 2px 10px; border-radius: 10px;">ЗОНА 1</div>
-                <div class="player-on-court" data-zone="back_right" style="min-height: 55px; margin-top: 8px;"></div>
-            </div>
-        </div>
+        <div id="court-container" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;"></div>
     </div>
 
-    <!-- Контекстное меню -->
     <div id="context-menu" style="display: none; position: fixed; background: #1e1e2a; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); z-index: 1000; overflow: hidden; border: 1px solid rgba(233,69,96,0.3);">
         <div id="context-menu-items" style="display: flex; flex-direction: column;"></div>
     </div>
 
-    <!-- Меню качества -->
     <div id="quality-menu" style="display: none; position: fixed; background: #1e1e2a; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); z-index: 1000; overflow: hidden; border: 1px solid rgba(233,69,96,0.3);">
         <div style="display: flex; flex-direction: column;">
             <button class="quality-option" data-quality="3" style="background: #10b981; padding: 12px 20px; border: none; color: white; cursor: pointer;">⭐⭐⭐ Идеально</button>
@@ -81,15 +50,14 @@
         </div>
     </div>
 
-    <!-- Меню результата -->
     <div id="result-menu" style="display: none; position: fixed; background: #1e1e2a; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.3); z-index: 1000; overflow: hidden; border: 1px solid rgba(233,69,96,0.3);">
         <div style="display: flex; flex-direction: column;">
             <button class="result-point" data-result="point" style="background: #10b981; padding: 12px 20px; border: none; color: white; cursor: pointer;">✅ ОЧКО</button>
             <button class="result-error" data-result="error" style="background: #ef4444; padding: 12px 20px; border: none; color: white; cursor: pointer;">❌ ОШИБКА</button>
+            <button class="result-continue" data-result="continue" style="background: #f59e0b; padding: 12px 20px; border: none; color: white; cursor: pointer;">🔄 ПРОДОЛЖЕНИЕ</button>
         </div>
     </div>
 
-    <!-- Лента событий -->
     <div class="card" style="margin-bottom: 20px;">
         <h3>📋 Лента событий</h3>
         <div id="events_log" style="height: 150px; overflow-y: auto; font-size: 14px;">
@@ -97,7 +65,6 @@
         </div>
     </div>
 
-    <!-- Панель статистики -->
     <div class="card">
         <h3>📊 Статистика игроков</h3>
         <div id="stats-content" style="margin-top: 10px;">
@@ -108,11 +75,15 @@
     <style>
         .court-zone {
             transition: all 0.2s ease;
+            min-height: 100px;
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+            color: white;
+            cursor: pointer;
         }
         .court-zone:hover {
-            background: linear-gradient(145deg, #2a2a3a 0%, #1e1e2e 100%) !important;
             transform: scale(1.02);
-            border-color: rgba(233, 69, 96, 0.6) !important;
         }
         .court-zone.selected-zone {
             background: linear-gradient(145deg, #e94560 0%, #c0354f 100%) !important;
@@ -123,58 +94,89 @@
             background: #f8fafc; padding: 10px; border-radius: 12px; margin-bottom: 10px;
             border-left: 4px solid #e94560;
         }
-        .stat-card small {
-            color: #666;
-            font-size: 11px;
-        }
     </style>
 
     <script>
-        // ========== КЛЮЧ ДЛЯ СОХРАНЕНИЯ СОСТОЯНИЯ ==========
-        const MATCH_STATE_KEY = 'volleyball_match_state';
+        // Получаем ID матча из URL
+        const urlParams = new URLSearchParams(window.location.search);
+        let matchId = urlParams.get('match_id');
 
-        // ========== ФУНКЦИИ СОХРАНЕНИЯ И ЗАГРУЗКИ ==========
-        function saveMatchState() {
-            const matchState = {
-                currentRotation: currentRotation,
-                playerStats: playerStats,
-                currentSet: currentSet,
-                setsWonA: setsWonA,
-                setsWonB: setsWonB,
-                currentScore: currentScore,
-                servingTeam: servingTeam,
-                timeoutsA: timeoutsA,
-                timeoutsB: timeoutsB,
-                matchFinished: matchFinished,
-                teamAName: teamAName,
-                teamBName: teamBName,
-                matchFormat: matchFormat,
-                lastUpdate: new Date().toISOString()
-            };
-            localStorage.setItem(MATCH_STATE_KEY, JSON.stringify(matchState));
-            addEventToLog(`💾 Состояние матча сохранено в ${new Date().toLocaleTimeString()}`);
+        if (!matchId) {
+            alert('ID матча не найден');
+            window.location.href = '/matches/select';
         }
 
-        function loadMatchState() {
-            const savedState = localStorage.getItem(MATCH_STATE_KEY);
-            if (!savedState) return false;
+        localStorage.setItem('match_id', matchId);
 
+        // Переменные
+        let teamAName = '', teamBName = '';
+        let matchFormat = 5, setsToWin = 3;
+        let currentSet = 1, setsWonA = 0, setsWonB = 0, matchFinished = false;
+        let currentScore = { a: 0, b: 0 }, servingTeam = 'A';
+        let timeoutsA = 2, timeoutsB = 2;
+        let currentRotation = {};
+        let playerStats = {};
+        let isRallyActive = false;
+        let isOurServe = true;
+        let receptionDone = false;
+
+        const zoneOrder = ['back_right', 'back_center', 'back_left', 'front_left', 'front_center', 'front_right'];
+        const zoneNames = {
+            front_left: 'Зона 4', front_center: 'Зона 3', front_right: 'Зона 2',
+            back_left: 'Зона 5', back_center: 'Зона 6', back_right: 'Зона 1'
+        };
+
+        // Загрузка данных
+        async function loadMatchData() {
             try {
-                const state = JSON.parse(savedState);
+                const response = await fetch(`/api/matches/${matchId}`);
+                const match = await response.json();
+                teamAName = match.team_a_name;
+                teamBName = match.team_b_name;
+                matchFormat = match.match_format;
+                setsToWin = matchFormat === 5 ? 3 : 2;
+                servingTeam = match.first_serve;
+                isOurServe = (servingTeam === 'A');
 
-                // Восстанавливаем данные
-                currentRotation = state.currentRotation;
-                playerStats = state.playerStats;
-                currentSet = state.currentSet;
-                setsWonA = state.setsWonA;
-                setsWonB = state.setsWonB;
-                currentScore = state.currentScore;
-                servingTeam = state.servingTeam;
-                timeoutsA = state.timeoutsA;
-                timeoutsB = state.timeoutsB;
-                matchFinished = state.matchFinished;
+                document.getElementById('teamAName').innerText = teamAName;
+                document.getElementById('teamBName').innerText = teamBName;
+                document.getElementById('teamANameBtn').innerText = teamAName;
+                document.getElementById('teamBNameBtn').innerText = teamBName;
+                document.getElementById('timeoutsALabel').innerText = teamAName;
+                document.getElementById('timeoutsBLabel').innerText = teamBName;
+                document.getElementById('serving_team').innerText = servingTeam === 'A' ? teamAName : teamBName;
+            } catch (error) {
+                console.error('Ошибка загрузки матча:', error);
+            }
+        }
 
-                // Обновляем отображение
+        async function loadLineup() {
+            try {
+                const response = await fetch(`/api/lineup/${matchId}`);
+                const data = await response.json();
+                if (data.lineup) {
+                    currentRotation = data.lineup;
+                }
+                renderCourt();
+            } catch (error) {
+                console.error('Ошибка загрузки расстановки:', error);
+            }
+        }
+
+        async function loadMatchState() {
+            try {
+                const response = await fetch(`/api/match-state/${matchId}`);
+                const state = await response.json();
+                currentSet = state.current_set;
+                setsWonA = state.sets_won_a;
+                setsWonB = state.sets_won_b;
+                currentScore = { a: state.current_score_a, b: state.current_score_b };
+                servingTeam = state.serving_team;
+                timeoutsA = state.timeouts_a;
+                timeoutsB = state.timeouts_b;
+                isOurServe = (servingTeam === 'A');
+                playerStats = state.player_stats || {};
+
                 document.getElementById('set_number').innerText = currentSet;
                 document.getElementById('sets_a').innerText = setsWonA;
                 document.getElementById('sets_b').innerText = setsWonB;
@@ -182,110 +184,137 @@
                 document.getElementById('score_b').innerText = currentScore.b;
                 document.getElementById('timeouts_a').innerText = timeoutsA;
                 document.getElementById('timeouts_b').innerText = timeoutsB;
-                updateServingDisplay();
+                document.getElementById('serving_team').innerText = servingTeam === 'A' ? teamAName : teamBName;
 
-                // Восстанавливаем отображение площадки и статистики
-                renderCourt();
                 renderStatsPanel();
-
-                addEventToLog(`🔄 Восстановлен сохранённый матч от ${new Date(state.lastUpdate).toLocaleString()}`);
-                return true;
-            } catch (e) {
-                console.error('Ошибка загрузки состояния:', e);
-                return false;
+            } catch (error) {
+                console.error('Ошибка загрузки состояния матча:', error);
             }
         }
 
-        function clearMatchState() {
-            localStorage.removeItem(MATCH_STATE_KEY);
-            localStorage.removeItem('match_in_progress');
-            addEventToLog(`🗑️ Сохранённое состояние матча очищено`);
-        }
-
-        // ========== ПОЛУЧЕНИЕ ДАННЫХ О МАТЧЕ ==========
-        const teamAName = localStorage.getItem('match_team_a') || 'БГПУ';
-        const teamBName = localStorage.getItem('match_team_b') || 'ДальГАУ';
-        const firstServe = localStorage.getItem('match_first_serve') || 'A';
-        const matchFormat = parseInt(localStorage.getItem('match_format') || '5');
-        const setsToWin = matchFormat === 5 ? 3 : 2;
-
-        document.getElementById('teamAName').innerText = teamAName;
-        document.getElementById('teamBName').innerText = teamBName;
-        document.getElementById('teamANameBtn').innerText = teamAName;
-        document.getElementById('teamBNameBtn').innerText = teamBName;
-        document.getElementById('timeoutsALabel').innerText = teamAName;
-        document.getElementById('timeoutsBLabel').innerText = teamBName;
-
-        // ========== ЗАГРУЗКА РАССТАНОВКИ ==========
-        let savedLineup = localStorage.getItem('match_lineup');
-        let currentRotation = {};
-
-        if (savedLineup) {
-            currentRotation = JSON.parse(savedLineup);
-        } else {
-            currentRotation = {
-                front_left: { id: 1, number: 4, name: "Иванов", position: "outside" },
-                front_center: { id: 2, number: 7, name: "Петров", position: "setter" },
-                front_right: { id: 3, number: 1, name: "Сидоров", position: "outside" },
-                back_left: { id: 4, number: 14, name: "Соколов", position: "middle" },
-                back_center: { id: 5, number: 9, name: "Козлов", position: "libero" },
-                back_right: { id: 6, number: 5, name: "Михайлов", position: "outside" }
+        // Сохранение
+        async function saveMatchStateToDB() {
+            const state = {
+                match_id: parseInt(matchId),
+                current_set: currentSet,
+                sets_won_a: setsWonA,
+                sets_won_b: setsWonB,
+                current_score_a: currentScore.a,
+                current_score_b: currentScore.b,
+                serving_team: servingTeam,
+                timeouts_a: timeoutsA,
+                timeouts_b: timeoutsB,
+                player_stats: playerStats
             };
+
+            try {
+                await fetch('/api/match-state', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(state)
+                });
+            } catch (error) {
+                console.error('Ошибка сохранения:', error);
+            }
         }
 
-        localStorage.setItem('match_in_progress', 'true');
+        async function saveEventToDB(playerId, action, result, quality, zone) {
+            const eventData = {
+                match_id: parseInt(matchId),
+                player_id: playerId,
+                action: action,
+                result: result || null,
+                quality: quality !== undefined ? quality : null,
+                zone: zone || null
+            };
 
-        const zoneOrder = ['back_right', 'back_center', 'back_left', 'front_left', 'front_center', 'front_right'];
+            try {
+                await fetch('/api/events', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(eventData)
+                });
+            } catch (error) {
+                console.error('Ошибка сохранения события:', error);
+            }
+        }
 
-        // Состояние игры
-        let isRallyActive = false;
-        let isOurServe = (firstServe === 'A');
-        let receptionDone = false;
+        // Отображение
+        function renderCourt() {
+            const container = document.getElementById('court-container');
+            container.innerHTML = '';
 
-        // Статистика
-        let playerStats = {};
+            const zones = ['front_left', 'front_center', 'front_right', 'back_left', 'back_center', 'back_right'];
+            zones.forEach(zone => {
+                const zoneDiv = document.createElement('div');
+                zoneDiv.className = 'court-zone';
+                zoneDiv.setAttribute('data-zone', zone);
+                zoneDiv.style.background = zone.includes('front') ? 'linear-gradient(145deg, #1e1e2a 0%, #161622 100%)' : 'linear-gradient(145deg, #1a1a26 0%, #12121c 100%)';
+                zoneDiv.style.border = '1px solid rgba(233,69,96,0.2)';
 
-        function initPlayerStats() {
+                zoneDiv.innerHTML = `
+                    <div style="font-size: 11px; background: rgba(0,0,0,0.6); display: inline-block; padding: 2px 10px; border-radius: 10px;">${zoneNames[zone]}</div>
+                    <div class="player-on-court" data-zone="${zone}" style="min-height: 55px; margin-top: 8px;"></div>
+                `;
+                container.appendChild(zoneDiv);
+            });
+
             for (const [zone, player] of Object.entries(currentRotation)) {
-                if (player) {
-                    playerStats[player.id] = {
-                        id: player.id, number: player.number, name: player.name, position: player.position,
-                        attacks: 0, attack_points: 0, attack_errors: 0,
-                        blocks: 0, block_points: 0,
-                        serves: 0, serve_points: 0, serve_errors: 0,
-                        receptions: 0, reception_good: 0, reception_errors: 0, reception_quality_total: 0,
-                        digs: 0, dig_good: 0, dig_errors: 0, dig_quality_total: 0,
-                        sets: 0, set_perfect: 0, set_normal: 0, set_bad: 0
-                    };
+                const container = document.querySelector(`.player-on-court[data-zone="${zone}"]`);
+                if (container && player) {
+                    container.innerHTML = `<div style="background:#e94560; padding:8px; border-radius:8px;">🎽 ${player.number}. ${player.name}</div>`;
                 }
             }
+
+            attachCourtClickHandlers();
         }
 
-        function updateReceptionStats(playerId, quality) {
-            const stats = playerStats[playerId];
-            if (!stats) return;
-            stats.receptions++;
-            if (quality === 3) stats.reception_good++;
-            if (quality === 0) stats.reception_errors++;
-            stats.reception_quality_total += quality;
+        function attachCourtClickHandlers() {
+            document.querySelectorAll('.court-zone').forEach(zone => {
+                zone.removeEventListener('click', zoneClickHandler);
+                zone.addEventListener('click', zoneClickHandler);
+            });
         }
 
-        function updateDigStats(playerId, quality) {
-            const stats = playerStats[playerId];
-            if (!stats) return;
-            stats.digs++;
-            if (quality === 3) stats.dig_good++;
-            if (quality === 0) stats.dig_errors++;
-            stats.dig_quality_total += quality;
+        function zoneClickHandler(e) {
+            e.stopPropagation();
+            if (matchFinished) { alert('Матч закончен!'); return; }
+            const zoneName = this.dataset.zone;
+            const player = currentRotation[zoneName];
+            if (!player) { alert('В этой зоне нет игрока!'); return; }
+            showContextMenu(e.clientX, e.clientY, zoneName, player);
         }
 
-        function updateSetStats(playerId, quality) {
-            const stats = playerStats[playerId];
-            if (!stats) return;
-            stats.sets++;
-            if (quality === 3) stats.set_perfect++;
-            else if (quality === 2) stats.set_normal++;
-            else if (quality === 1) stats.set_bad++;
+        function renderStatsPanel() {
+            const container = document.getElementById('stats-content');
+            if (!container) return;
+
+            if (Object.keys(playerStats).length === 0) {
+                container.innerHTML = '<p style="color: #94a3b8;">Статистика появится после первого действия...</p>';
+                return;
+            }
+
+            let html = '<div style="display: grid; gap: 10px;">';
+            for (const [playerId, stats] of Object.entries(playerStats)) {
+                const attackEff = stats.attacks > 0 ? ((stats.attack_points - stats.attack_errors) / stats.attacks * 100).toFixed(1) : '0';
+                const serveEff = stats.serves > 0 ? ((stats.serve_points - stats.serve_errors) / stats.serves * 100).toFixed(1) : '0';
+                const receptionAvg = stats.receptions > 0 ? (stats.reception_quality_total / stats.receptions).toFixed(1) : '0';
+                const digAvg = stats.digs > 0 ? (stats.dig_quality_total / stats.digs).toFixed(1) : '0';
+
+                html += `
+                    <div class="stat-card">
+                        <strong>🎽 ${stats.number}. ${stats.name}</strong>
+                        <div>🏐 Атака: ${stats.attack_points}/${stats.attacks} (${attackEff}%)</div>
+                        <div>🖐️ Блок: ${stats.block_points}/${stats.blocks}</div>
+                        <div>🎯 Подача: ${stats.serve_points}/${stats.serves} (${serveEff}%)</div>
+                        <div>✋ Приём: ср.${receptionAvg} (${stats.reception_good}/${stats.receptions})</div>
+                        <div>🛡️ Защита: ср.${digAvg} (${stats.dig_good}/${stats.digs})</div>
+                        ${stats.position === 'setter' ? `<div>🎯 Передачи: ид.${stats.set_perfect} / норм.${stats.set_normal} / пл.${stats.set_bad}</div>` : ''}
+                    </div>
+                `;
+            }
+            html += '</div>';
+            container.innerHTML = html;
         }
 
         function updateStats(playerId, action, result, quality = null) {
@@ -304,82 +333,41 @@
                 if (result === 'point') stats.serve_points++;
                 if (result === 'error') stats.serve_errors++;
             } else if (action === 'reception' && quality !== null) {
-                updateReceptionStats(playerId, quality);
+                stats.receptions++;
+                if (quality === 3) stats.reception_good++;
+                if (quality === 0) stats.reception_errors++;
+                stats.reception_quality_total = (stats.reception_quality_total || 0) + quality;
             } else if (action === 'dig' && quality !== null) {
-                updateDigStats(playerId, quality);
+                stats.digs++;
+                if (quality === 3) stats.dig_good++;
+                if (quality === 0) stats.dig_errors++;
+                stats.dig_quality_total = (stats.dig_quality_total || 0) + quality;
             } else if (action === 'set' && quality !== null) {
-                updateSetStats(playerId, quality);
+                stats.sets++;
+                if (quality === 3) stats.set_perfect++;
+                else if (quality === 2) stats.set_normal++;
+                else if (quality === 1) stats.set_bad++;
             }
             renderStatsPanel();
-            saveMatchState(); // Сохраняем после каждого обновления статистики
+            saveMatchStateToDB();
         }
 
-        function renderStatsPanel() {
-            const container = document.getElementById('stats-content');
-            if (!container) return;
-
-            if (Object.keys(playerStats).length === 0) {
-                container.innerHTML = '<p style="color: #94a3b8;">Статистика появится после первого действия...</p>';
-                return;
-            }
-
-            let html = '<div style="display: grid; gap: 10px;">';
-            for (const [id, stats] of Object.entries(playerStats)) {
-                const attackEff = stats.attacks > 0 ? ((stats.attack_points - stats.attack_errors) / stats.attacks * 100).toFixed(1) : '0';
-                const serveEff = stats.serves > 0 ? ((stats.serve_points - stats.serve_errors) / stats.serves * 100).toFixed(1) : '0';
-                const receptionAvg = stats.receptions > 0 ? (stats.reception_quality_total / stats.receptions).toFixed(1) : '0';
-                const digAvg = stats.digs > 0 ? (stats.dig_quality_total / stats.digs).toFixed(1) : '0';
-
-                let positionIcon = '';
-                if (stats.position === 'setter') positionIcon = '🎯';
-                else if (stats.position === 'libero') positionIcon = '🛡️';
-                else positionIcon = '🏐';
-
-                html += `
-                    <div class="stat-card">
-                        <strong>${positionIcon} ${stats.number}. ${stats.name}</strong>
-                        <div>🏐 Атака: ${stats.attack_points}/${stats.attacks} (${attackEff}%)</div>
-                        <div>🖐️ Блок: ${stats.block_points}/${stats.blocks}</div>
-                        <div>🎯 Подача: ${stats.serve_points}/${stats.serves} (${serveEff}%)</div>
-                        <div>✋ Приём: ср.${receptionAvg} (${stats.reception_good}/${stats.receptions})</div>
-                        <div>🛡️ Защита: ср.${digAvg} (${stats.dig_good}/${stats.digs})</div>
-                        ${stats.position === 'setter' ? `<div>🎯 Передачи: ид.${stats.set_perfect} / норм.${stats.set_normal} / пл.${stats.set_bad}</div>` : ''}
-                        <small>3-идеально, 2-средне, 1-плохо, 0-ошибка</small>
-                    </div>
-                `;
-            }
-            html += '</div>';
-            container.innerHTML = html;
-        }
-
-        // Логика счёта
-        let currentSet = 1, setsWonA = 0, setsWonB = 0, matchFinished = false;
-        let currentScore = { a: 0, b: 0 }, servingTeam = firstServe;
-        let timeoutsA = 2, timeoutsB = 2;
-
-        function updateServingDisplay() {
-            document.getElementById('serving_team').innerText = servingTeam === 'A' ? teamAName : teamBName;
-            isOurServe = (servingTeam === 'A');
-        }
-
-        function switchServingTeam() {
-            servingTeam = servingTeam === 'A' ? 'B' : 'A';
-            updateServingDisplay();
-            addEventToLog(`🔄 ПОДАЧА ПЕРЕШЛА К КОМАНДЕ ${servingTeam === 'A' ? teamAName : teamBName}`);
-            saveMatchState();
-        }
-
+        // Логика волейбола
         function rotatePlayers() {
             const newRotation = {};
             for (let i = 0; i < zoneOrder.length; i++) {
-                const oldZone = zoneOrder[i];
-                const newZone = zoneOrder[(i + 1) % zoneOrder.length];
-                newRotation[newZone] = currentRotation[oldZone];
+                newRotation[zoneOrder[(i + 1) % zoneOrder.length]] = currentRotation[zoneOrder[i]];
             }
             currentRotation = newRotation;
             renderCourt();
             addEventToLog(`🔄 РОТАЦИЯ: игроки сместились`);
-            saveMatchState();
+        }
+
+        function switchServingTeam() {
+            servingTeam = servingTeam === 'A' ? 'B' : 'A';
+            document.getElementById('serving_team').innerText = servingTeam === 'A' ? teamAName : teamBName;
+            isOurServe = (servingTeam === 'A');
+            addEventToLog(`🔄 ПОДАЧА ПЕРЕШЛА К КОМАНДЕ ${servingTeam === 'A' ? teamAName : teamBName}`);
         }
 
         function startNewRally() {
@@ -399,8 +387,13 @@
 
         function canPerformAction(action, zone, player) {
             if (!isRallyActive) {
-                if (action === 'serve' && isOurServe && zone === 'back_right') {
-                    return true;
+                if (action === 'serve') {
+                    if (isOurServe && zone === 'back_right') {
+                        return true;
+                    } else {
+                        alert('Сейчас подаёт соперник! Вы не можете подавать.');
+                        return false;
+                    }
                 }
                 alert('Розыгрыш ещё не начался! Сначала выполните подачу.');
                 return false;
@@ -410,12 +403,10 @@
                 alert('Сначала нужно выполнить ПРИЁМ подачи!');
                 return false;
             }
-
             if (action === 'set' && player?.position !== 'setter') {
                 alert('Только связующий может выполнять передачу!');
                 return false;
             }
-
             return true;
         }
 
@@ -425,31 +416,7 @@
             return false;
         }
 
-        function saveMatchToHistory() {
-            const matchData = {
-                id: Date.now(),
-                date: new Date().toLocaleString(),
-                team_a: teamAName, team_b: teamBName,
-                sets_won_a: setsWonA, sets_won_b: setsWonB,
-                player_stats: JSON.parse(JSON.stringify(playerStats))
-            };
-            let history = JSON.parse(localStorage.getItem('match_history') || '[]');
-            history.push(matchData);
-            localStorage.setItem('match_history', JSON.stringify(history));
-
-            let overall = JSON.parse(localStorage.getItem('volleyball_stats') || '{}');
-            for (const [pid, st] of Object.entries(playerStats)) {
-                if (!overall[pid]) overall[pid] = { attacks:0, attack_points:0, attack_errors:0, blocks:0, block_points:0, serves:0, serve_points:0, serve_errors:0, receptions:0, reception_good:0, reception_errors:0, digs:0, dig_good:0, dig_errors:0, sets:0, set_perfect:0, set_normal:0, set_bad:0 };
-                for (let key in st) {
-                    if (overall[pid][key] !== undefined) overall[pid][key] += st[key];
-                }
-            }
-            localStorage.setItem('volleyball_stats', JSON.stringify(overall));
-            addEventToLog(`💾 МАТЧ СОХРАНЁН В ИСТОРИЮ!`);
-            clearMatchState();
-        }
-
-        function processRallyEnd(teamAWonPoint, pointScored, action) {
+        function processRallyEnd(teamAWonPoint, pointScored) {
             if (!pointScored) return;
 
             const isPointOnOurServe = (servingTeam === 'A');
@@ -470,10 +437,9 @@
                     switchServingTeam();
                 }
             }
-            saveMatchState();
         }
 
-        function endSet(winner) {
+        async function endSet(winner) {
             if (winner === 'A') setsWonA++; else setsWonB++;
             document.getElementById('sets_a').innerText = setsWonA;
             document.getElementById('sets_b').innerText = setsWonB;
@@ -481,11 +447,20 @@
 
             if (setsWonA === setsToWin || setsWonB === setsToWin) {
                 matchFinished = true;
-                localStorage.removeItem('match_in_progress');
-                saveMatchToHistory();
-                addEventToLog(`🏆🏆🏆 МАТЧ ЗАКОНЧЕН! ПОБЕДА ${setsWonA === setsToWin ? teamAName : teamBName} ${setsWonA}:${setsWonB} 🏆🏆🏆`);
+
+                try {
+                    await fetch(`/api/matches/${matchId}/complete`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ status: 'completed' })
+                    });
+                } catch (error) {
+                    console.error('Ошибка при завершении матча:', error);
+                }
+
+                await saveMatchStateToDB();
+                addEventToLog(`🏆🏆🏆 МАТЧ ЗАКОНЧЕН! ПОБЕДА ${setsWonA === setsToWin ? teamAName : teamBName} 🏆🏆🏆`);
                 disableMatchControls();
-                clearMatchState();
                 return;
             }
 
@@ -494,31 +469,21 @@
             document.getElementById('score_a').innerText = '0';
             document.getElementById('score_b').innerText = '0';
             document.getElementById('set_number').innerText = currentSet;
-            timeoutsA = 2; timeoutsB = 2;
+            timeoutsA = 2;
+            timeoutsB = 2;
             document.getElementById('timeouts_a').innerText = timeoutsA;
             document.getElementById('timeouts_b').innerText = timeoutsB;
             servingTeam = winner === 'A' ? 'B' : 'A';
-            updateServingDisplay();
+            document.getElementById('serving_team').innerText = servingTeam === 'A' ? teamAName : teamBName;
+            isOurServe = (servingTeam === 'A');
             addEventToLog(`🔄 НАЧАЛО ${currentSet} СЕТА! Подаёт ${servingTeam === 'A' ? teamAName : teamBName}`);
-            saveMatchState();
+            await saveMatchStateToDB();
         }
 
         function disableMatchControls() {
             document.querySelectorAll('.court-zone').forEach(z => { z.style.pointerEvents = 'none'; z.style.opacity = '0.5'; });
             document.getElementById('timeout_a_btn').disabled = true;
             document.getElementById('timeout_b_btn').disabled = true;
-        }
-
-        function renderCourt() {
-            for (const [zone, player] of Object.entries(currentRotation)) {
-                const container = document.querySelector(`.player-on-court[data-zone="${zone}"]`);
-                if (container && player) {
-                    let positionBadge = '';
-                    if (player.position === 'setter') positionBadge = '🎯';
-                    else if (player.position === 'libero') positionBadge = '🛡️';
-                    container.innerHTML = `<div style="background:#e94560; padding:8px; border-radius:8px;">${positionBadge} ${player.number}. ${player.name}</div>`;
-                }
-            }
         }
 
         function addEventToLog(text) {
@@ -541,29 +506,19 @@
             if (currentResultMenu) currentResultMenu.style.display = 'none';
         }
 
-        function getZoneType(zone) {
-            if (zone === 'front_left' || zone === 'front_center' || zone === 'front_right') return 'front';
-            return 'back';
-        }
-
         function getAvailableActions(zone, player) {
-            const zoneType = getZoneType(zone);
             const actions = [];
-
             if (zone === 'back_right') actions.push({ action: 'serve', label: '🎯 ПОДАЧА' });
-
-            if (zoneType === 'front') {
+            if (zone === 'front_left' || zone === 'front_center' || zone === 'front_right') {
                 actions.push({ action: 'attack', label: '🏐 АТАКА' });
                 actions.push({ action: 'block', label: '🖐️ БЛОК' });
             } else {
                 actions.push({ action: 'reception', label: '✋ ПРИЁМ' });
                 actions.push({ action: 'dig', label: '🛡️ ЗАЩИТА' });
             }
-
             if (player?.position === 'setter') {
                 actions.push({ action: 'set', label: '🎯 ПЕРЕДАЧА' });
             }
-
             return actions;
         }
 
@@ -595,7 +550,7 @@
                     if (item.action === 'reception' || item.action === 'dig' || item.action === 'set') {
                         if (currentContextMenu) {
                             const rect = currentContextMenu.getBoundingClientRect();
-                            showQualityMenu(rect.right + 10, rect.top, item.action);
+                            showQualityMenu(rect.right + 10, rect.top);
                         }
                         currentContextMenu.style.display = 'none';
                     } else {
@@ -620,22 +575,13 @@
             if (zoneElement) zoneElement.classList.add('selected-zone');
         }
 
-        function showQualityMenu(x, y, action) {
+        function showQualityMenu(x, y) {
             hideAllMenus();
             const menu = document.getElementById('quality-menu');
             menu.style.display = 'block';
             menu.style.left = x + 'px';
             menu.style.top = y + 'px';
             currentQualityMenu = menu;
-
-            document.querySelectorAll('.quality-option').forEach(btn => {
-                btn.onclick = (e) => {
-                    e.stopPropagation();
-                    const quality = parseInt(btn.getAttribute('data-quality'));
-                    handleQualitySelected(pendingAction, quality);
-                    hideAllMenus();
-                };
-            });
         }
 
         function showResultMenu(x, y) {
@@ -647,19 +593,15 @@
             currentResultMenu = menu;
         }
 
-        function handleQualitySelected(action, quality) {
-            if (!selectedPlayer) return;
+        function handleQualitySelected(quality) {
+            if (!selectedPlayer || !pendingAction) return;
 
-            let resultText = '';
-            if (quality === 3) resultText = 'ИДЕАЛЬНО';
-            else if (quality === 2) resultText = 'СРЕДНЕ';
-            else if (quality === 1) resultText = 'ПЛОХО';
-            else resultText = 'ОШИБКА';
+            let resultText = quality === 3 ? 'ИДЕАЛЬНО' : (quality === 2 ? 'СРЕДНЕ' : (quality === 1 ? 'ПЛОХО' : 'ОШИБКА'));
+            updateStats(selectedPlayer.id, pendingAction, null, quality);
+            saveEventToDB(selectedPlayer.id, pendingAction, null, quality, selectedZone);
+            addEventToLog(`${selectedPlayer.number}. ${selectedPlayer.name} → ${pendingAction.toUpperCase()} → ${resultText} (качество ${quality})`);
 
-            updateStats(selectedPlayer.id, action, null, quality);
-            addEventToLog(`${selectedPlayer.number}. ${selectedPlayer.name} → ${action.toUpperCase()} → ${resultText} (качество ${quality})`);
-
-            if (action === 'reception') {
+            if (pendingAction === 'reception') {
                 receptionDone = true;
                 addEventToLog(`✅ Приём выполнен! Теперь можно АТАКОВАТЬ или БЛОКИРОВАТЬ.`);
             }
@@ -667,14 +609,22 @@
             selectedZone = null;
             selectedPlayer = null;
             pendingAction = null;
+            hideAllMenus();
             document.querySelectorAll('.court-zone').forEach(z => z.classList.remove('selected-zone'));
         }
 
-        function handleResultSelected(result) {
+        async function handleResultSelected(result) {
             if (!selectedPlayer || !pendingAction) return;
 
             updateStats(selectedPlayer.id, pendingAction, result);
-            addEventToLog(`${selectedPlayer.number}. ${selectedPlayer.name} → ${pendingAction.toUpperCase()} → ${result === 'point' ? 'ОЧКО' : 'ОШИБКА'}`);
+            saveEventToDB(selectedPlayer.id, pendingAction, result, null, selectedZone);
+
+            let resultText = '';
+            if (result === 'point') resultText = 'ОЧКО';
+            else if (result === 'error') resultText = 'ОШИБКА';
+            else resultText = 'ПРОДОЛЖЕНИЕ';
+
+            addEventToLog(`${selectedPlayer.number}. ${selectedPlayer.name} → ${pendingAction.toUpperCase()} → ${resultText}`);
 
             let pointScored = false;
             let teamAWonPoint = false;
@@ -684,11 +634,15 @@
                 teamAWonPoint = true;
                 currentScore.a++;
                 addEventToLog(`🏆 ОЧКО ${teamAName}!`);
-            } else {
+            } else if (result === 'error') {
                 pointScored = true;
                 teamAWonPoint = false;
                 currentScore.b++;
                 addEventToLog(`❌ ОШИБКА ${teamAName}! ОЧКО ${teamBName}!`);
+            } else {
+                // ПРОДОЛЖЕНИЕ — ничего не меняем, розыгрыш продолжается
+                pointScored = false;
+                addEventToLog(`🔄 РОЗЫГРЫШ ПРОДОЛЖАЕТСЯ!`);
             }
 
             if (pointScored) {
@@ -696,34 +650,34 @@
                 document.getElementById('score_b').innerText = currentScore.b;
                 addEventToLog(`📊 Счёт: ${currentScore.a}:${currentScore.b}`);
 
-                processRallyEnd(teamAWonPoint, pointScored, pendingAction);
+                processRallyEnd(teamAWonPoint, pointScored);
                 endRally();
 
                 if (checkSetEnd(currentScore.a, currentScore.b, currentSet)) {
-                    endSet(currentScore.a > currentScore.b ? 'A' : 'B');
+                    await endSet(currentScore.a > currentScore.b ? 'A' : 'B');
                 }
+                await saveMatchStateToDB();
             }
+            // При "continue" — розыгрыш НЕ заканчивается, состояние не сохраняется в БД до конца розыгрыша
 
             selectedZone = null;
             selectedPlayer = null;
             pendingAction = null;
+            hideAllMenus();
             document.querySelectorAll('.court-zone').forEach(z => z.classList.remove('selected-zone'));
         }
 
         // Обработчики
-        document.querySelectorAll('.court-zone').forEach(zone => {
-            zone.addEventListener('click', (e) => {
-                e.stopPropagation();
-                if (matchFinished) { alert('Матч закончен!'); return; }
-                const zoneName = zone.dataset.zone;
-                const player = currentRotation[zoneName];
-                if (!player) { alert('В этой зоне нет игрока!'); return; }
-                showContextMenu(e.clientX, e.clientY, zoneName, player);
-            });
+        document.querySelectorAll('.quality-option').forEach(btn => {
+            btn.onclick = () => {
+                const quality = parseInt(btn.getAttribute('data-quality'));
+                handleQualitySelected(quality);
+            };
         });
 
         document.querySelector('.result-point')?.addEventListener('click', () => handleResultSelected('point'));
         document.querySelector('.result-error')?.addEventListener('click', () => handleResultSelected('error'));
+        document.querySelector('.result-continue')?.addEventListener('click', () => handleResultSelected('continue'));
 
         document.addEventListener('click', (e) => {
             if (!e.target.closest('#context-menu') && !e.target.closest('#quality-menu') && !e.target.closest('#result-menu') && !e.target.closest('.court-zone')) {
@@ -732,7 +686,7 @@
             }
         });
 
-        document.getElementById('opponentErrorBtn').addEventListener('click', () => {
+        document.getElementById('opponentErrorBtn').addEventListener('click', async () => {
             if (matchFinished) { alert('Матч закончен!'); return; }
             addEventToLog(`⚠️ ОШИБКА СОПЕРНИКА! ОЧКО ${teamAName}!`);
             currentScore.a++;
@@ -745,48 +699,59 @@
             }
 
             endRally();
-            saveMatchState();
+            await saveMatchStateToDB();
 
             if (checkSetEnd(currentScore.a, currentScore.b, currentSet)) {
-                endSet('A');
+                await endSet('A');
             }
         });
 
-        document.getElementById('saveMatchBtn').addEventListener('click', () => {
-            saveMatchState();
-            alert('Состояние матча сохранено! Вы можете закрыть страницу и продолжить позже.');
+        document.getElementById('saveMatchBtn').addEventListener('click', async () => {
+            await saveMatchStateToDB();
+            alert('Состояние матча сохранено!');
         });
 
-        document.getElementById('timeout_a_btn').addEventListener('click', () => {
+        document.getElementById('timeout_a_btn').addEventListener('click', async () => {
             if (matchFinished) return;
             if (timeoutsA <= 0) { alert('Нет тайм-аутов!'); return; }
             timeoutsA--;
             document.getElementById('timeouts_a').innerText = timeoutsA;
             addEventToLog(`⏸️ ТАЙМ-АУТ ${teamAName} (осталось ${timeoutsA})`);
-            saveMatchState();
+            await saveMatchStateToDB();
         });
 
-        document.getElementById('timeout_b_btn').addEventListener('click', () => {
+        document.getElementById('timeout_b_btn').addEventListener('click', async () => {
             if (matchFinished) return;
             if (timeoutsB <= 0) { alert('Нет тайм-аутов!'); return; }
             timeoutsB--;
             document.getElementById('timeouts_b').innerText = timeoutsB;
             addEventToLog(`⏸️ ТАЙМ-АУТ ${teamBName} (осталось ${timeoutsB})`);
-            saveMatchState();
+            await saveMatchStateToDB();
         });
 
-        // ========== ИНИЦИАЛИЗАЦИЯ ==========
-        document.addEventListener('DOMContentLoaded', () => {
-            initPlayerStats();
-            renderCourt();
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', async () => {
+            await loadMatchData();
+            await loadLineup();
+            await loadMatchState();
             renderStatsPanel();
-            updateServingDisplay();
             isRallyActive = false;
 
-            // Пытаемся загрузить сохранённое состояние матча
-            const loaded = loadMatchState();
-            if (loaded) {
-                addEventToLog(`ℹ️ Загружен сохранённый матч. Нажмите "Сохранить матч", чтобы сохранить прогресс.`);
+            if (Object.keys(playerStats).length === 0) {
+                for (const [zone, player] of Object.entries(currentRotation)) {
+                    if (player && !playerStats[player.id]) {
+                        playerStats[player.id] = {
+                            id: player.id, number: player.number, name: player.name, position: player.position,
+                            attacks: 0, attack_points: 0, attack_errors: 0,
+                            blocks: 0, block_points: 0,
+                            serves: 0, serve_points: 0, serve_errors: 0,
+                            receptions: 0, reception_good: 0, reception_errors: 0, reception_quality_total: 0,
+                            digs: 0, dig_good: 0, dig_errors: 0, dig_quality_total: 0,
+                            sets: 0, set_perfect: 0, set_normal: 0, set_bad: 0
+                        };
+                    }
+                }
+                renderStatsPanel();
             }
         });
     </script>
